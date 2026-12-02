@@ -4,8 +4,8 @@ const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 
 const SHELL_FILES = [
-  '/', '/index.html', '/naracad.html', '/manifest.json',
-  '/icons/icon-512.png'
+  './', './index.html', './naracad.html', './manifest.json',
+  './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => { caches.open(SHELL).then((c) => c.put(req, res.clone())); return res; })
-        .catch(() => caches.match(req).then((r) => r || caches.match('/naracad.html') || caches.match('/index.html')))
+        .catch(() => caches.match(req).then((r) => r || caches.match('./naracad.html') || caches.match('./index.html')))
     );
     return;
   }

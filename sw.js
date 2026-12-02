@@ -4,7 +4,7 @@ const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 
 const SHELL_FILES = [
-  '/', '/index.html', '/naracad.html', '/manifest.webmanifest',
+  '/', '/index.html', '/naracad.html', '/manifest.json',
   '/icons/icon-512.png'
 ];
 

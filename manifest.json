@@ -1,0 +1,41 @@
+{
+  "id": "/index.html",
+  "name": "NaraCAD 3D",
+  "short_name": "NaraCad",
+  "description": "NaraCAD 3D — gambar 2D, extrude, subtract, trim, fillet, dan import STL/FBX langsung dari HP atau browser.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/index.html?source=twa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#f5f7fa",
+  "categories": [
+    "productivity",
+    "utilities",
+    "graphics"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Buka NaraCAD",
+      "short_name": "Buka",
+      "url": "/naracad.html?source=shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-512.png",
+          "sizes": "512x512",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

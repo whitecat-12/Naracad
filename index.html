@@ -2,232 +2,3764 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NaraCad</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fa">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" onerror="document.documentElement.classList.add('no-fa')">
+<title>NaraCAD 3D</title>
 <style>
-:root{--ink:#111;--paper:#fff;--font:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
-body{background:var(--paper);color:var(--ink);font-family:var(--font);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-.stage{display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+  :root{
+    --bg:#f5f7fa; --panel:rgba(255,255,255,.94); --border:#d0d7de;
+    --txt:#1f2328; --muted:#57606a; --accent:#0969da; --accent-bg:#ddf4ff;
+    --warn:#bf8700; --danger:#cf222e; --hover:#eaeef2; --input-bg:#ffffff;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+    --sal:env(safe-area-inset-left,0px); --sar:env(safe-area-inset-right,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);
+    font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+  button,input{touch-action:manipulation}
+  #c{display:block;width:100%;height:100%;cursor:default;touch-action:none;outline:none}
+  .panel{position:absolute;background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(31,35,40,.1)}
 
-.cat{width:min(56vw,250px);aspect-ratio:450/700;position:relative;cursor:pointer;touch-action:manipulation;outline:none}
-.cat:focus-visible{outline:3px dashed var(--ink);outline-offset:8px;border-radius:24px}
-svg{display:block;width:100%;height:100%;overflow:visible}
+  /* ---------- Toolbar kiri ---------- */
+  #toolbar{left:calc(14px + var(--sal));top:calc(14px + var(--sat));padding:9px;width:152px;display:flex;flex-direction:column;gap:2px;
+    max-height:calc(100dvh - 28px - var(--sat) - var(--sab));overflow-y:auto;scrollbar-width:thin;z-index:10}
+  #toolbar .brand{font-weight:800;letter-spacing:.4px;padding:2px 8px 8px;font-size:15px;color:#0f172a}
+  #toolbar .brand span{color:var(--accent)}
+  #toolbar hr{border:0;border-top:1px solid var(--border);margin:5px 2px}
 
-.drop{width:100%;height:100%;transform:translateY(-120vh);animation:drop 1.1s cubic-bezier(.3,1.45,.5,1) .2s forwards}
-@keyframes drop{to{transform:none}}
-.swing{width:100%;height:100%;transform-box:view-box;transform-origin:50% 6%;animation:swing 2.6s ease-in-out 1.3s infinite}
-@keyframes swing{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-.squash{width:100%;height:100%;transform-origin:50% 96%}
-.tail{transform-box:fill-box;transform-origin:5% 62%;animation:tail 1.2s ease-in-out infinite}
-@keyframes tail{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
-50%{transform:rotate(8deg)}}
-.happy .tail{animation-duration:.3s}
-.lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4s infinite 2s}
-@keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
-.happy .lid{animation:none;transform:scaleY(1);transition:transform .08s}
-.hap{opacity:0;transition:opacity .1s}
-.happy .hap{opacity:1}
-.pupil{transition:transform .12s ease-out}
-.shadow{position:absolute;left:50%;bottom:-22px;width:46%;height:12px;border-radius:50%;background:rgba(0,0,0,.12);transform:translateX(-50%);opacity:0;animation:fade .4s ease 1.2s forwards,sh 2.6s ease-in-out 1.3s infinite;pointer-events:none}
-@keyframes sh{50%{transform:translateX(-50%) scaleX(.78)}}
+  .btn{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:8px;
+    border:1px solid transparent;background:transparent;color:var(--txt);cursor:pointer;
+    font:inherit;font-weight:500;text-align:left;transition:background .12s,border-color .12s;width:100%}
+  .btn:hover{background:var(--hover)}
+  .btn.active{background:var(--accent-bg);border-color:var(--accent);
+    color:#0550ae;font-weight:600}
+  .btn .ico,.btn > i{width:16px;text-align:center;font-size:12.5px;opacity:.9;flex:none;line-height:1}
+  .btn.sm{padding:6px 8px;justify-content:center;font-size:12px;gap:6px;min-height:32px;border-color:var(--border);background:#fff}
+  .btn.sm:hover{background:var(--hover)}
+  .btn.sm.active{background:var(--accent-bg);border-color:var(--accent);color:#0550ae}
+  .btn.sm > i{width:auto;font-size:11.5px}
+  .btn.danger{color:var(--danger)}
+  .btn.danger:hover{background:#ffebe9;border-color:#ff8182}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
 
-/* balon suara */
-.bubble{position:absolute;left:66%;top:-2%;padding:6px 16px;background:var(--paper);border:3px solid var(--ink);border-radius:20px 20px 20px 4px;
-  font-weight:600;font-size:20px;white-space:nowrap;pointer-events:none;transform:scale(0) rotate(-8deg);transform-origin:0 100%;opacity:0;z-index:4}
-.bubble.show{animation:bub 1.3s cubic-bezier(.3,1.7,.5,1) forwards}
-@keyframes bub{0%{transform:scale(0) rotate(-8deg);opacity:0}18%{transform:scale(1) rotate(-4deg);opacity:1}80%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.6) rotate(-4deg);opacity:0}}
-.heart{position:absolute;pointer-events:none;font-size:22px;line-height:1;color:var(--ink);animation:heart 1.2s ease-out forwards;z-index:4}
-@keyframes heart{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-90px) scale(1.2) rotate(var(--r))}}
+  .nl{display:none;font-size:11px;font-weight:700}
+  .no-fa .nl{display:inline}
 
-.brand{margin-top:44px;display:flex;font-weight:600;font-size:clamp(38px,11vw,50px);letter-spacing:1px}
-.brand span{display:inline-block;opacity:0;transform:translateY(22px) scale(.6);animation:pop .6s cubic-bezier(.3,1.7,.5,1) forwards}
-.brand span:nth-child(1){animation-delay:1.1s}.brand span:nth-child(2){animation-delay:1.17s}
-.brand span:nth-child(3){animation-delay:1.24s}.brand span:nth-child(4){animation-delay:1.31s}
-.brand span:nth-child(5){animation-delay:1.38s}.brand span:nth-child(6){animation-delay:1.45s}
-.brand span:nth-child(7){animation-delay:1.52s}
-@keyframes pop{to{opacity:1;transform:none}}
-.done .brand span{animation:wave .55s ease both;animation-delay:calc(var(--i)*.05s)}
-@keyframes wave{0%,100%{transform:none}40%{transform:translateY(-12px)}}
+  /* ---------- Kotak seleksi (Window / Crossing) ---------- */
+  #selBox{position:fixed;display:none;pointer-events:none;z-index:9;border:1.5px solid #0969da;background:rgba(9,105,218,.13)}
+  #selBox.cross{border:1.5px dashed #1a7f37;background:rgba(26,127,55,.13)}
 
-.bar{margin-top:20px;width:180px;height:12px;border:3px solid var(--ink);border-radius:99px;overflow:hidden;opacity:0;animation:fade .4s ease 1.7s forwards}
-.fill{height:100%;width:0;background:var(--ink);border-radius:99px}
-.msg{margin-top:12px;font-size:15px;font-weight:500;min-height:22px;opacity:0;animation:fade .4s ease 1.8s forwards}
-@keyframes fade{to{opacity:1}}
+  /* ---------- Sidebar kanan ---------- */
+  #sidebar{right:calc(14px + var(--sar));top:calc(14px + var(--sat));padding:12px;width:230px;display:flex;flex-direction:column;gap:7px;
+    max-height:calc(100dvh - 28px - var(--sat) - var(--sab));overflow-y:auto;scrollbar-width:thin;z-index:10}
+  .sect{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-top:4px}
+  .row{display:flex;gap:6px}
+  .row .btn.sm{flex:1;min-width:0}
+  #extrudeH, #filletR{width:74px;background:var(--input-bg);border:1px solid var(--border);color:var(--txt);
+    border-radius:8px;padding:6px 8px;font:inherit;outline:none;-webkit-user-select:text;user-select:text}
+  #extrudeH:focus, #filletR:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(9,105,218,.15)}
 
-.iris{position:fixed;left:var(--x,50%);top:var(--y,40%);width:20px;height:20px;margin:-10px;border-radius:50%;background:var(--ink);transform:scale(0);pointer-events:none;z-index:10}
-.iris.go{animation:iris .9s cubic-bezier(.7,0,.3,1) forwards}
-@keyframes iris{to{transform:scale(180)}}
+  /* ---------- Hint & status ---------- */
+  #hint{left:50%;bottom:calc(60px + var(--sab));transform:translateX(-50%);padding:7px 16px;color:var(--txt);
+    font-size:12.5px;font-weight:500;white-space:nowrap;pointer-events:none;border-radius:999px;max-width:calc(100% - 430px);overflow:hidden;text-overflow:ellipsis;z-index:9}
+  #status{left:calc(14px + var(--sal));bottom:calc(14px + var(--sab));padding:8px 14px;display:flex;gap:18px;align-items:center;
+    font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;z-index:9}
+  #status b{color:var(--txt);font-weight:700}
+  #coords{min-width:200px}
 
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}}
+  #toast{position:absolute;left:50%;top:calc(22px + var(--sat));transform:translate(-50%,-16px);opacity:0;
+    background:#ffffff;border:1.5px solid var(--accent);color:#0550ae;font-weight:600;padding:9px 18px;max-width:calc(100% - 24px);text-align:center;
+    border-radius:10px;pointer-events:none;transition:.25s;font-size:12.5px;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  #extBar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    display:none;gap:10px;z-index:60;padding:8px;background:var(--panel);border:1px solid var(--border);
+    border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+  #extBar button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
+  #extBar .ok{background:#1a7f37} #extBar .no{background:#cf222e}
+  #extBar span{align-self:center;font-weight:600;font-size:14px;min-width:70px;text-align:center}
+  /* ---------- OSNAP marker ---------- */
+  #snapMarker{position:fixed;left:0;top:0;width:20px;height:20px;display:none;
+    transform:translate(-50%,-50%);pointer-events:none;z-index:40}
+  #snapMarker svg{display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+  #snapLabel{position:absolute;left:24px;top:0;white-space:nowrap;font-size:10.5px;font-weight:600;
+    letter-spacing:.3px;color:#9a6700;background:rgba(255,255,255,.95);
+    border:1px solid #d4a72c;padding:1px 6px;border-radius:5px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+
+  /* ---------- Bidik sentuh (crosshair) ---------- */
+  #aim{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;display:none;pointer-events:none;z-index:39}
+  #aim::before,#aim::after{content:"";position:absolute;background:var(--accent);opacity:.95}
+  #aim::before{left:50%;top:0;bottom:0;width:1.5px}
+  #aim::after{top:50%;left:0;right:0;height:1.5px}
+  #aim i{position:absolute;inset:17px;border:2px solid var(--accent);border-radius:50%;background:rgba(255,255,255,.45)}
+
+  /* ---------- Dock bawah (mobile) ---------- */
+  #dock{display:none}
+  .dbtn{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:transparent;border:1px solid transparent;border-radius:10px;color:var(--txt);font:inherit;cursor:pointer;padding:0}
+  .dbtn i{font-size:15px;line-height:1}
+  .dbtn em{font-style:normal;font-size:9.5px;color:var(--muted);line-height:1;font-weight:500}
+  .dbtn.active{background:var(--accent-bg);border-color:var(--accent);color:#0550ae}
+  .dbtn.active em{color:#0550ae;font-weight:600}
+  .dbtn:disabled{opacity:.35}
+  .dbtn.ok:not(:disabled){color:#1a7f37}
+  .dbtn.x:not(:disabled){color:var(--danger)}
+  #sheetClose{display:none}
+
+  /* ---------- Fallback bila Font Awesome gagal dimuat ---------- */
+  .no-fa i.fa-solid,.no-fa i.fa-regular{display:none!important}
+  .no-fa #toolbar .btn span{display:inline!important}
+
+  /* ================= RESPONSIF: HP / tablet kecil ================= */
+  @media (max-width:960px){
+    #toolbar{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:calc(8px + var(--sat));width:auto;max-height:none;
+      flex-direction:row;align-items:center;gap:3px;padding:5px;overflow-x:auto;overflow-y:hidden;
+      scrollbar-width:none;-webkit-overflow-scrolling:touch}
+    #toolbar::-webkit-scrollbar{display:none}
+    #toolbar .brand{display:none}
+    #toolbar hr{align-self:center;flex:none;width:1px;height:24px;margin:0 3px;border:0;border-left:1px solid var(--border)}
+    #toolbar .btn{width:42px;height:40px;padding:0;justify-content:center;flex:none}
+    #toolbar .btn > i{font-size:15px;width:auto}
+    #toolbar .btn span{display:none}
+    .no-fa #toolbar .btn{width:auto;padding:0 10px}
+
+    #hint{top:calc(64px + var(--sat));bottom:auto;max-width:calc(100% - 20px);white-space:normal;text-align:center;
+      font-size:11.5px;padding:5px 12px;border-radius:12px;line-height:1.3;overflow:visible}
+    #toast{top:calc(112px + var(--sat))}
+
+    #status{left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(66px + var(--sab));padding:5px 10px;gap:12px;font-size:11px;
+      width:auto;justify-content:space-between}
+    #coords{min-width:0;white-space:nowrap}
+    #selInfo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;text-align:right}
+
+    #dock{display:flex;position:absolute;left:calc(8px + var(--sal));right:calc(8px + var(--sar));bottom:calc(8px + var(--sab));
+      height:52px;padding:4px;gap:2px;z-index:20}
+
+    /* Sidebar menjadi bottom-sheet */
+    #sidebar{left:calc(8px + var(--sal));right:calc(8px + var(--sar));top:auto;width:auto;
+      bottom:calc(66px + var(--sab));max-height:min(58dvh,450px);padding:12px;gap:9px;z-index:30;
+      transform:translateY(calc(100% + 90px));visibility:hidden;transition:transform .22s ease,visibility 0s .22s}
+    #sidebar.open{transform:none;visibility:visible;transition:transform .22s ease,visibility 0s}
+    #sidebar .btn.sm{min-height:42px;font-size:13px}
+    #sidebar .btn.sm > i{font-size:13px}
+    #extrudeH,#filletR{font-size:16px;padding:8px 10px;width:90px}
+    #sheetClose{display:flex;position:sticky;top:-4px;align-self:center;width:44px;height:5px;padding:0;border-radius:3px;
+      background:#afb8c1;border:0;min-height:0;margin:-4px 0 2px;flex:none}
+  }
+  /* HP landscape (tinggi pendek) */
+  @media (max-width:960px) and (max-height:480px){
+    #hint{display:none}
+    #status{display:none}
+    #sidebar{max-height:calc(100dvh - 130px - var(--sat) - var(--sab))}
+  }
+  @media (max-width:360px){ .dbtn em{display:none} }
 </style>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icons/icon-512.png">
-<link rel="apple-touch-icon" href="icons/icon-512.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" href="/icons/icon-512.png">
+<link rel="apple-touch-icon" href="/icons/icon-512.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NaraCad">
-<meta name="theme-color" content="#ffffff">
 </head>
 <body>
-<main class="stage" id="stage" aria-label="Memuat NaraCad">
-  <div class="cat" id="cat" role="button" tabindex="0" aria-label="Kucing hitam lucu. Colek untuk membuatnya senang">
-    <div class="drop"><div class="squash" id="squash"><div class="swing">
-      <svg viewBox="0 0 450 700" aria-hidden="true">
-<g transform="translate(-150,-45)">
-  <path fill="#111" fill-rule="evenodd" d="M265.5 741.7C260.2 740.8 256.3 737.9 254.3 733.5C253.8 732.3 253.3 731.1 253.3 730.9C253.3 729.6 252.4 729.6 250.2 731.1C241.1 737.2 229.5 735.9 225.8 728.5C224.5 725.8 224.7 720.5 226.3 717.2C227.6 714.3 230.7 711.3 233.8 709.7C235.0 709.0 236.1 708.3 236.2 708.0C236.3 707.6 233.7 702.6 231.3 698.7C227.1 691.7 206.3 652.1 206.3 650.9C206.3 650.8 205.7 649.4 205.0 647.8C204.2 646.2 202.8 643.0 201.8 640.7C200.8 638.4 199.1 634.3 198.0 631.7C187.5 606.7 179.3 582.1 172.5 555.0C168.6 539.4 167.5 534.2 164.3 516.8C163.9 514.8 163.5 512.6 163.3 511.8C162.8 509.6 159.9 488.6 159.3 482.8C159.1 480.8 158.8 478.1 158.6 476.8C157.9 471.5 156.8 458.3 156.0 444.5C154.6 421.2 154.3 391.7 155.2 364.5C155.7 347.5 156.1 340.6 157.3 321.7C158.7 301.1 162.1 264.4 164.3 246.2C164.7 243.2 165.3 238.1 165.7 234.8C166.0 231.5 166.8 224.9 167.3 220.2C167.9 215.4 168.6 209.4 168.9 206.9C169.1 204.3 169.4 201.9 169.5 201.5C169.6 201.1 170.2 196.1 170.8 190.3C171.5 184.6 172.2 178.1 172.5 176.0C173.0 172.1 174.9 157.1 175.8 149.3C176.1 147.0 176.8 141.5 177.3 137.0C180.0 115.2 180.3 112.0 179.5 111.4C179.1 111.2 178.6 111.0 178.2 111.0C175.1 111.0 168.0 108.1 164.9 105.5C160.1 101.6 156.7 94.3 156.7 88.2C156.7 82.1 158.3 77.6 161.8 74.1C167.3 68.5 176.1 67.8 183.1 72.5C185.3 74.0 185.7 73.8 185.3 71.7C184.0 64.8 186.0 58.2 190.9 53.7C195.1 49.8 199.4 48.4 205.8 48.8C218.4 49.5 225.2 59.0 222.0 71.5C221.6 72.9 221.3 74.2 221.3 74.2C221.3 74.6 222.3 74.1 223.7 73.0C227.0 70.4 232.1 69.2 236.8 70.0C246.1 71.4 252.1 81.5 250.3 92.6C248.6 103.4 239.0 112.8 228.4 113.9C226.7 114.1 226.2 114.2 226.0 114.8C225.5 116.0 224.7 126.2 222.3 160.4C222.0 165.7 221.4 172.9 221.2 176.6C220.2 189.2 220.0 192.9 219.7 199.6C219.5 203.3 219.4 206.5 219.5 206.7C219.8 207.2 220.6 207.0 222.1 206.2C230.5 201.3 249.2 195.4 264.7 192.8C283.4 189.7 289.3 188.9 299.3 188.0C301.6 187.8 305.0 187.5 306.8 187.3C313.8 186.7 324.1 186.5 324.6 187.1C325.1 187.7 324.6 190.3 323.1 195.5C322.7 197.2 321.6 201.0 320.8 204.2C320.0 207.3 319.0 211.3 318.5 213.0C318.0 214.7 317.7 216.3 317.7 216.6C317.7 217.4 321.7 219.3 330.7 222.6C333.1 223.5 336.6 224.8 338.3 225.5C340.1 226.2 343.4 227.4 345.7 228.2C348.0 228.9 352.2 230.5 355.1 231.6C358.0 232.7 361.0 233.9 361.9 234.2C362.8 234.5 364.5 235.2 365.7 235.7C366.9 236.2 369.7 237.4 372.0 238.3C374.3 239.3 377.8 240.8 379.8 241.7C381.8 242.6 384.3 243.6 385.3 244.0C389.8 245.7 402.7 251.8 402.9 252.3C403.2 253.0 402.2 256.8 400.6 261.0C394.3 277.8 382.8 295.3 371.9 304.5C367.1 308.6 367.4 307.6 369.2 314.2C370.6 319.6 371.6 323.8 374.8 337.7C376.2 343.4 378.3 352.4 381.2 364.3C382.5 370.0 385.3 382.4 386.5 388.5C387.0 390.9 388.0 396.0 388.9 399.8C392.7 418.1 396.3 436.1 398.4 447.5C399.3 453.0 400.2 458.0 401.0 462.2C401.9 466.8 403.7 478.1 404.0 480.2C404.2 481.4 404.5 483.2 404.7 484.2C405.0 485.9 408.0 506.6 408.6 511.5C409.2 515.8 409.9 521.9 411.0 531.7C411.5 536.7 412.1 542.3 412.3 544.0C412.5 545.7 412.7 548.8 412.6 550.7C412.5 554.3 412.5 554.3 413.8 555.6L415.0 556.9 L415.0 600.9L415.0 645.0 L416.2 645.3C416.9 645.5 417.9 645.7 418.4 645.8C419.2 646.0 419.3 646.3 419.5 647.4C421.0 660.8 423.8 676.5 426.5 686.7C432.5 709.3 433.6 716.3 432.2 723.8C430.7 731.4 426.7 734.8 419.0 734.8C415.2 734.8 415.1 734.8 412.7 733.6C411.3 732.9 409.2 731.5 408.1 730.5C407.0 729.5 405.9 728.7 405.8 728.7C405.6 728.7 405.0 729.6 404.5 730.7C402.6 734.8 397.8 738.5 393.0 739.7C384.2 742.0 375.3 738.4 373.4 731.9C372.8 729.8 372.1 729.5 370.9 730.6C370.5 731.0 369.3 731.7 368.2 732.3C359.5 736.6 350.8 734.2 348.6 726.9C347.0 721.7 349.6 713.9 354.0 710.8C357.4 708.3 357.6 710.1 352.8 696.2C347.7 681.3 338.3 652.6 335.4 643.5C331.5 631.0 325.8 618.6 321.9 614.4C319.5 611.8 318.1 611.5 315.7 612.9C308.7 616.9 304.2 625.7 302.5 638.3C300.2 655.8 301.7 671.0 309.3 706.2C311.5 716.1 311.3 725.0 308.8 729.2C304.8 736.2 294.6 736.8 287.5 730.6C285.4 728.8 284.7 728.8 284.7 730.6C284.7 731.8 283.2 734.8 281.8 736.5C278.7 740.3 271.3 742.6 265.5 741.7ZM269.8 727.6C270.6 727.0 270.7 726.7 270.6 725.5C270.3 722.6 268.7 721.5 267.4 723.2C265.9 725.0 266.1 727.1 267.7 727.9C268.8 728.5 268.8 728.5 269.8 727.6ZM391.0 727.2C392.8 725.8 390.3 721.3 388.4 722.3C386.4 723.4 385.7 726.2 387.1 727.1C388.0 727.8 390.3 727.8 391.0 727.2ZM238.4 722.6C238.9 721.9 240.1 721.0 241.1 720.5C243.1 719.4 243.6 718.9 243.0 718.1C242.5 717.5 241.8 717.6 240.0 718.4C237.1 719.7 235.3 722.1 236.4 723.3C237.0 723.9 237.5 723.7 238.4 722.6ZM361.0 722.5C361.5 722.0 362.6 721.1 363.6 720.4C366.1 718.8 365.7 717.6 362.8 718.2C361.3 718.4 358.7 720.9 358.7 722.1C358.7 723.6 359.8 723.8 361.0 722.5ZM418.6 722.0C418.7 720.7 416.5 718.3 415.4 718.4C414.0 718.6 414.0 719.9 415.5 721.6C417.0 723.3 418.4 723.5 418.6 722.0ZM384.1 711.5C387.9 709.5 389.8 709.1 396.6 708.8C403.4 708.6 404.0 708.4 404.0 706.4C404.0 703.8 401.4 701.5 397.3 700.5C391.0 699.1 384.4 702.4 381.5 708.4C380.0 711.5 380.0 712.7 381.3 713.0C381.3 713.0 382.6 712.3 384.1 711.5ZM273.6 709.0C278.4 708.2 280.1 706.1 278.2 703.3C274.8 698.1 264.7 698.0 259.2 703.0C256.4 705.6 256.1 708.1 258.3 709.2C259.2 709.7 270.2 709.5 273.6 709.0ZM459.1 642.4C462.6 642.4 468.1 642.4 471.4 642.4C474.8 642.5 471.9 642.5 465.2 642.5C458.4 642.5 455.7 642.5 459.1 642.4ZM317.4 301.0C337.0 297.1 349.1 282.0 347.0 264.1C344.7 244.1 327.5 230.5 306.8 232.3C297.1 233.2 288.8 237.0 282.0 243.8C276.8 248.9 274.4 252.8 272.5 258.7C265.5 280.8 279.8 300.1 304.2 301.6C309.4 301.9 313.7 301.7 317.4 301.0ZM264.3 266.5C265.6 266.0 265.4 264.9 264.0 264.5C262.5 264.0 261.1 262.5 260.3 260.8C259.3 258.3 256.7 259.3 256.7 262.1C256.7 265.8 260.8 268.2 264.3 266.5ZM256.3 253.5C271.0 250.2 281.6 241.2 283.4 230.7C285.5 217.5 277.1 207.4 261.3 204.5C254.5 203.2 243.2 204.3 237.1 206.7C223.4 212.1 215.6 221.6 216.1 232.1C216.5 242.8 224.5 250.9 237.4 253.6C241.4 254.5 252.3 254.4 256.3 253.5ZM344.8 224.8C343.8 224.4 341.3 223.5 339.3 222.7C333.7 220.8 322.3 216.1 321.8 215.6C321.2 215.0 321.5 213.5 323.0 208.2C323.5 206.3 324.6 202.2 325.5 198.9C326.3 195.7 327.5 191.4 328.2 189.4C329.5 185.2 329.6 184.5 328.6 183.9C327.7 183.2 322.4 183.1 316.0 183.7C312.3 184.0 309.1 184.2 299.9 184.9C297.4 185.1 297.4 185.1 297.1 184.2C296.9 183.4 297.2 176.2 298.0 161.7C298.7 148.8 299.3 132.1 299.3 124.9L299.3 117.3 L296.3 115.8C290.2 112.8 286.7 109.4 284.0 103.6C281.6 98.5 281.3 90.8 283.3 86.0C288.0 74.8 300.4 71.4 309.8 78.8C312.5 80.9 312.8 80.9 313.3 77.9C314.4 70.6 318.9 66.0 326.0 64.9C331.3 64.1 336.2 65.7 340.2 69.4C344.4 73.3 345.7 78.3 344.5 85.0C344.2 86.2 344.0 86.2 347.5 85.0C350.5 83.9 355.4 84.2 358.0 85.5C363.7 88.4 367.3 95.3 366.9 102.5C366.3 113.8 357.6 122.6 345.9 123.6C344.3 123.8 343.5 124.0 343.2 124.4C343.0 124.8 343.0 127.2 343.3 132.6C343.5 136.7 343.7 143.1 343.8 146.7C344.0 150.2 344.2 156.5 344.5 160.5C344.8 164.5 345.1 170.1 345.2 172.8C345.3 175.6 345.6 181.2 345.8 185.3C346.1 189.5 346.5 195.3 346.7 198.3C346.9 201.4 347.3 207.4 347.7 211.8C348.7 224.8 348.7 225.5 347.5 225.6C346.9 225.6 345.7 225.3 344.8 224.8Z"/>
-  <g class="tail"><path fill="#111" fill-rule="evenodd" d="M399.2 641.1L379.8 636.2 L362.5 625.2L345.1 614.3 L333.7 598.5C327.4 589.8 322.3 582.5 322.2 582.3C322.1 581.8 378.1 525.0 378.5 525.3C410.8 549.8 412.2 551.0 412.4 552.7C412.7 555.6 413.8 556.4 421.7 559.4C438.2 565.8 457.3 569.2 470.9 568.4C491.9 567.0 505.2 559.6 513.8 544.3C516.4 539.9 519.1 532.9 521.9 523.8C526.9 507.4 534.0 498.0 544.8 493.9C563.3 486.8 581.2 497.8 588.1 520.3C589.4 524.9 589.7 526.0 590.5 530.2C593.5 546.2 592.9 562.1 588.9 574.6C582.4 595.1 569.8 610.4 549.3 622.9C537.2 630.2 517.9 637.0 500.5 640.0C489.3 641.9 487.2 642.1 468.2 642.2C448.0 642.4 441.6 642.0 426.0 639.2C421.2 638.4 419.2 639.7 419.2 643.7C419.2 645.0 419.0 646.0 418.8 646.0C418.7 646.0 409.8 643.7 399.2 641.1Z"/><path fill="#fff" d="M418.7 641.5C418.4 641.3 415.9 640.5 413.2 639.9C387.4 633.6 364.4 622.9 345.4 608.4C333.1 599.0 321.6 585.2 324.1 582.7C324.9 581.9 325.6 582.4 328.5 585.9C335.7 594.5 344.3 602.5 353.5 609.2C371.6 622.3 393.5 631.9 418.8 637.7C422.8 638.6 423.3 638.8 422.4 639.0C421.2 639.3 419.7 640.4 419.4 641.4C419.2 641.9 419.1 641.9 418.7 641.5ZM411.0 554.9C397.8 548.4 387.9 540.4 382.3 531.8C380.8 529.6 379.7 527.6 379.7 527.4C379.9 526.3 380.7 526.7 382.6 529.1C385.6 532.7 393.1 539.9 396.3 542.2C402.4 546.5 410.1 551.0 411.6 551.1C412.1 551.1 412.3 551.4 412.4 552.8C412.5 554.0 412.8 554.6 413.7 555.5C414.3 556.2 414.7 556.7 414.6 556.6C414.6 556.6 412.9 555.8 411.0 554.9Z"/></g>
-</g>
-<g class="pupil" id="pl"><ellipse cx="107.1" cy="187.1" rx="5.7" ry="6.2" transform="rotate(50.4 107.1 187.1)" fill="#111"/></g>
-<g class="pupil" id="pr"><ellipse cx="156.4" cy="225.6" rx="5.6" ry="7.4" transform="rotate(85.3 156.4 225.6)" fill="#111"/></g>
-<g class="lid"><ellipse cx="99.5" cy="183.6" rx="27.6" ry="37.6" transform="rotate(80.8 99.5 183.6)" fill="#111"/></g>
-<g class="lid"><ellipse cx="158.6" cy="221.9" rx="38.3" ry="42.1" transform="rotate(81.2 158.6 221.9)" fill="#111"/></g>
-<g class="hap" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round">
-  <path d="M77 194 Q99 162 121 194"/>
-  <path d="M136 231 Q158 199 180 231"/>
-</g>
-<ellipse id="eL" cx="99.5" cy="183.6" rx="2" ry="2" fill="none"/>
-<ellipse id="eR" cx="158.6" cy="221.9" rx="2" ry="2" fill="none"/>
-      </svg>
-    </div></div></div>
-    <div class="shadow"></div>
-    <div class="bubble" id="bubble">meow!</div>
+<canvas id="c"></canvas>
+<div id="selBox"></div>
+
+<div id="toolbar" class="panel">
+  <div class="brand">Nara<span>CAD</span> 3D</div>
+  <button class="btn active" data-tool="select" title="Pilih / Geser" aria-label="Pilih"><i class="fa-solid fa-arrow-pointer ico"></i><span>Pilih</span></button>
+  <button class="btn" data-tool="line" title="Garis" aria-label="Garis"><i class="fa-solid fa-slash ico"></i><span>Garis</span></button>
+  <button class="btn" data-tool="polyline" title="Polyline" aria-label="Polyline"><i class="fa-solid fa-draw-polygon ico"></i><span>Polyline</span></button>
+  <button class="btn" data-tool="rect" title="Persegi" aria-label="Persegi"><i class="fa-regular fa-square ico"></i><span>Persegi</span></button>
+  <button class="btn" data-tool="circle" title="Lingkaran" aria-label="Lingkaran"><i class="fa-regular fa-circle ico"></i><span>Lingkaran</span></button>
+  <button class="btn" data-tool="trim" title="Trim" aria-label="Trim"><i class="fa-solid fa-scissors ico"></i><span>Trim</span></button>
+  <button class="btn" data-tool="fillet" title="Fillet 2D" aria-label="Fillet 2D"><i class="fa-solid fa-bezier-curve ico"></i><span>Fillet 2D</span></button>
+  <hr>
+  <button class="btn" data-tool="box" title="Kubus" aria-label="Kubus"><i class="fa-solid fa-cube ico"></i><span>Kubus</span></button>
+  <button class="btn" data-tool="sphere" title="Bola" aria-label="Bola"><i class="fa-solid fa-globe ico"></i><span>Bola</span></button>
+  <button class="btn" data-tool="cylinder" title="Silinder" aria-label="Silinder"><i class="fa-solid fa-database ico"></i><span>Silinder</span></button>
+  <button class="btn" data-tool="cone" title="Kerucut" aria-label="Kerucut"><i class="fa-solid fa-caret-up ico"></i><span>Kerucut</span></button>
+  <button class="btn" data-tool="fillet3d" title="Fillet 3D" aria-label="Fillet 3D"><i class="fa-solid fa-circle-half-stroke ico"></i><span>Fillet 3D</span></button>
+</div>
+
+<div id="sidebar" class="panel">
+  <button class="btn sm" id="sheetClose" aria-label="Tutup menu"></button>
+  <div class="sect">File (.nara) &amp; Import 3D</div>
+  <div class="row">
+    <button class="btn sm" id="btnSave"><i class="fa-solid fa-floppy-disk"></i>Simpan</button>
+    <button class="btn sm" id="btnOpen"><i class="fa-solid fa-folder-open"></i>Buka</button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="btnImport3D"><i class="fa-solid fa-file-import"></i>Import STL / FBX</button>
+  </div>
+  <input type="file" id="naraFile" accept=".nara,.json" style="display:none">
+  <input type="file" id="modelFile" accept=".stl,.fbx" style="display:none">
+
+  <div class="sect">Tampilan</div>
+  <div class="row">
+    <button class="btn sm" data-view="top">Atas</button>
+    <button class="btn sm" data-view="front">Depan</button>
+    <button class="btn sm" data-view="iso">Iso</button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="nZoomIn"  title="Zoom In (perbesar)" aria-label="Zoom In"><i class="fa-solid fa-magnifying-glass-plus"></i><span class="nl">+</span></button>
+    <button class="btn sm" id="nZoomOut" title="Zoom Out (perkecil)" aria-label="Zoom Out"><i class="fa-solid fa-magnifying-glass-minus"></i><span class="nl">&minus;</span></button>
+    <button class="btn sm" id="nExtents" title="Zoom Extents (pas semua objek) · Home" aria-label="Zoom Extents"><i class="fa-solid fa-expand"></i><span class="nl">[ ]</span></button>
+    <button class="btn sm" id="nPan"     title="Pan (tangan) · H" aria-label="Pan"><i class="fa-solid fa-hand"></i><span class="nl">Pan</span></button>
+    <button class="btn sm" id="nOrbit"   title="Rotate View / Orbit · O" aria-label="Rotate View"><i class="fa-solid fa-arrows-spin"></i><span class="nl">Rot</span></button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="btnProj"><i class="fa-solid fa-vector-square"></i><span id="projLbl">Ortho</span></button>
+    <button class="btn sm active" id="btnSnap"><i class="fa-solid fa-border-all"></i>Grid</button>
+    <button class="btn sm active" id="btnOsnap"><i class="fa-solid fa-magnet"></i>Osnap</button>
   </div>
 
-  <h1 class="brand" aria-label="NaraCad">
-    <span style="--i:0">N</span><span style="--i:1">a</span><span style="--i:2">r</span><span style="--i:3">a</span><span style="--i:4">C</span><span style="--i:5">a</span><span style="--i:6">d</span>
-  </h1>
-  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fill" id="fill"></div></div>
-  <p class="msg" id="msg" aria-live="polite">Colek kucingnya, yuk!</p>
-</main>
-<div class="iris" id="iris"></div>
+  <div class="sect">UCS (Work Plane)</div>
+  <div class="row">
+    <button class="btn sm active" data-ucs="world">World</button>
+    <button class="btn sm" data-ucs="front">Front</button>
+    <button class="btn sm" data-ucs="right">Right</button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="btnSetUcs"><i class="fa-solid fa-crosshairs"></i>Set UCS (3 titik)</button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="btnFaceUcs"><i class="fa-solid fa-bullseye"></i>Face UCS</button>
+  </div>
 
-<script>
-(function(){
-  var TARGET = 'naracad.html';
-  var DURATION = 4600;
-  var stage = document.getElementById('stage');
-  var cat = document.getElementById('cat');
-  var squash = document.getElementById('squash');
-  var bubble = document.getElementById('bubble');
-  var fill = document.getElementById('fill');
-  var bar = document.querySelector('.bar');
-  var msg = document.getElementById('msg');
-  var pupils = [
-    {el: cat.querySelector('.pupil:nth-of-type(1)'), eye: document.getElementById('eL')},
-    {el: cat.querySelectorAll('.pupil')[1], eye: document.getElementById('eR')}
-  ];
-  pupils[0].el = cat.querySelectorAll('.pupil')[0];
-  var leaving = false, lastMove = 0, taps = 0;
-  var lines = [[0,'Colek kucingnya, yuk!'],[35,'Nyiapin kanvas…'],[65,'Hampir selesai…'],[90,'Sedikit lagi, meow!']];
+  <div class="sect">Transformasi (Move / Rotate / Scale)</div>
+  <div class="row">
+    <button class="btn sm active" data-tmode="translate"><i class="fa-solid fa-up-down-left-right"></i>Move</button>
+    <button class="btn sm" data-tmode="rotate"><i class="fa-solid fa-rotate"></i>Putar</button>
+    <button class="btn sm" data-tmode="scale"><i class="fa-solid fa-expand"></i>Skala</button>
+  </div>
 
-  /* pupil mengikuti jari / kursor */
-  function aim(x, y){
-    var unit = cat.getBoundingClientRect().width / 480;
-    pupils.forEach(function(p){
-      var r = p.eye.getBoundingClientRect();
-      var dx = x - (r.left + r.width/2), dy = y - (r.top + r.height/2);
-      var len = Math.hypot(dx, dy) || 1;
-      var k = Math.min(len / (70 * unit), 1) * 9;
-      p.el.style.transform = 'translate(' + (dx/len*k).toFixed(1) + 'px,' + (dy/len*k).toFixed(1) + 'px)';
+  <div class="sect">Aksi</div>
+  <div class="row">
+    <button class="btn sm" id="btnUndo"><i class="fa-solid fa-rotate-left"></i>Undo</button>
+    <button class="btn sm" id="btnRedo"><i class="fa-solid fa-rotate-right"></i>Redo</button>
+  </div>
+  <div class="row">
+    <button class="btn sm" id="btnMulti" title="Pilih Banyak: ketuk objek untuk menambah / mengurangi dari seleksi (di PC cukup tahan Shift)"><i class="fa-solid fa-object-group"></i>Pilih Banyak</button>
+    <button class="btn sm" id="btnSelAll" title="Pilih semua objek · Ctrl+A"><i class="fa-solid fa-square-check"></i>Semua</button>
+  </div>
+  <div class="row">
+    <button class="btn sm danger" id="btnDelete"><i class="fa-solid fa-trash-can"></i>Hapus</button>
+    <button class="btn sm danger" id="btnClear"><i class="fa-solid fa-broom"></i>Reset</button>
+  </div>
+
+  <div class="sect">Join &amp; Region (2D)</div>
+  <div class="row">
+    <button class="btn sm" id="btnJoin" title="Join: gabungkan garis / polyline yang ujungnya bersambung · J"><i class="fa-solid fa-link"></i>Join</button>
+    <button class="btn sm" id="btnRegion" title="Region: ubah kontur tertutup menjadi bidang"><i class="fa-solid fa-vector-square"></i>Region</button>
+  </div>
+
+  <div class="sect">Ekstrusi (2D → 3D)</div>
+  <div class="row">
+    <input type="number" id="extrudeH" value="" placeholder="Tarik" title="Kosongkan = tarik tinggi dengan mouse, lalu klik" step="0.5" min="0.1" inputmode="decimal">
+    <button class="btn sm" id="btnExtrude"><i class="fa-solid fa-up-long"></i>Ekstrusi</button>
+  </div>
+
+  <div class="sect">Fillet 3D (Radius)</div>
+  <div class="row">
+    <input type="number" id="filletR" value="0.5" step="0.1" min="0.01" inputmode="decimal">
+    <button class="btn sm" id="btnFillet3D"><i class="fa-solid fa-circle-half-stroke"></i>Semua Sisi</button>
+  </div>
+
+  <div class="sect">Boolean</div>
+  <div class="row">
+    <button class="btn sm" id="btnSubtract" disabled><i class="fa-solid fa-minus"></i>Subtract</button>
+  </div>
+</div>
+
+<div id="hint" class="panel">Klik objek untuk memilih</div>
+<div id="status" class="panel">
+  <span id="coords">X 0.00&nbsp;&nbsp;Y 0.00&nbsp;&nbsp;Z 0.00</span>
+  <span>Objek: <b id="count">0</b></span>
+  <span id="selInfo">Tidak ada seleksi</span>
+</div>
+<div id="toast"></div>
+
+<!-- Dock bawah (tampil di HP/tablet) -->
+<div id="dock" class="panel">
+  <button class="dbtn" id="dMenu"><i class="fa-solid fa-sliders"></i><em>Menu</em></button>
+  <button class="dbtn" id="dOrbit"><i class="fa-solid fa-rotate"></i><em>Orbit</em></button>
+  <button class="dbtn" id="dTMode"><i class="fa-solid fa-up-down-left-right"></i><em id="dTModeLbl">Move</em></button>
+  <button class="dbtn active" id="dOsnap"><i class="fa-solid fa-magnet"></i><em>Osnap</em></button>
+  <button class="dbtn active" id="dGrid"><i class="fa-solid fa-border-all"></i><em>Grid</em></button>
+  <button class="dbtn" id="dUndo"><i class="fa-solid fa-rotate-left"></i><em>Undo</em></button>
+  <button class="dbtn ok" id="dFinish" disabled><i class="fa-solid fa-check"></i><em>Selesai</em></button>
+  <button class="dbtn x" id="dCancel" disabled><i class="fa-solid fa-xmark"></i><em>Batal</em></button>
+</div>
+
+<!-- Crosshair bidik sentuh -->
+<div id="aim"><i></i></div>
+
+<div id="extBar"><button class="no" id="extNo">✕ Batal</button><span id="extH">Tinggi</span><button class="ok" id="extOk">✓ Konfirmasi</button></div>
+<!-- Marker OSNAP -->
+<div id="snapMarker">
+  <svg id="snapIcon" width="20" height="20" viewBox="0 0 20 20"></svg>
+  <span id="snapLabel"></span>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+    "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.7.8/build/index.module.js",
+    "three-bvh-csg": "https://unpkg.com/three-bvh-csg@0.0.17/build/index.module.js",
+    "fflate": "https://unpkg.com/fflate@0.8.2/esm/browser.js"
+  }
+}
+</script>
+
+<script type="module">
+/* =========================================================================
+   NaraCAD 3D  —  UCS + Extrude + Subtract + Trim + Fillet 2D/3D
+                 + Simpan/Buka .nara + Import STL/FBX + AutoCAD Outline
+                 + Smooth Touch & Desktop Controls
+   ========================================================================= */
+import * as THREE from 'three';
+import { OrbitControls }      from 'three/addons/controls/OrbitControls.js';
+import { TransformControls }  from 'three/addons/controls/TransformControls.js';
+import { Line2 }              from 'three/addons/lines/Line2.js';
+import { LineMaterial }       from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry }       from 'three/addons/lines/LineGeometry.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { STLLoader }          from 'three/addons/loaders/STLLoader.js';
+import { FBXLoader }          from 'three/addons/loaders/FBXLoader.js';
+import { mergeGeometries }    from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* CSG dimuat secara dinamis */
+let CSG = null;
+import('three-bvh-csg').then(m => {
+  CSG = m;
+  const b = document.getElementById('btnSubtract');
+  if (b) b.disabled = false;
+}).catch(e => {
+  console.warn('CSG load failed:', e);
+});
+
+/* ============================ 1. RENDERER ============================== */
+const canvas   = document.getElementById('c');
+const IS_COARSE = window.matchMedia('(pointer:coarse)').matches;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_COARSE ? 2 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type    = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf5f7fa);
+
+/* ============================ 2. CAMERA ================================ */
+const perspCam = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 4000);
+perspCam.up.set(0, 0, 1);
+perspCam.position.set(15, -17, 13);
+
+const ORTHO_SIZE = 14;
+const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -3000, 3000);
+orthoCam.up.set(0, 0, 1);
+orthoCam.position.copy(perspCam.position);
+
+let activeCamera = perspCam;
+let navMode = null;   // null | 'pan' | 'orbit'  (navigasi ala AutoCAD)
+
+function updateOrthoFrustum() {
+  const a = innerWidth / innerHeight;
+  orthoCam.left   = -ORTHO_SIZE * a;
+  orthoCam.right  =  ORTHO_SIZE * a;
+  orthoCam.top    =  ORTHO_SIZE;
+  orthoCam.bottom = -ORTHO_SIZE;
+  orthoCam.updateProjectionMatrix();
+}
+updateOrthoFrustum();
+
+/* ============================ 3. CONTROLS ============================== */
+const controls = new OrbitControls(activeCamera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+controls.target.set(0, 0, 0);
+controls.minDistance = 0.5;
+controls.maxDistance = 500;
+controls.mouseButtons = {
+  LEFT:   null,
+  MIDDLE: THREE.MOUSE.PAN,
+  RIGHT:  THREE.MOUSE.ROTATE
+};
+/* Sentuh: 1 jari = alat gambar/pilih (bukan kamera); 2 jari = geser & zoom. */
+controls.touches = { ONE: null, TWO: THREE.TOUCH.DOLLY_PAN };
+controls.update();
+
+/* SMOOTH ZOOM */
+controls.enableZoom = false;
+
+let pendingZoom = 1;
+const ZOOM_PENDING_MIN = 0.1, ZOOM_PENDING_MAX = 10;
+
+function applyZoomStep(step) {
+  const cam = activeCamera;
+
+  if (cam.isPerspectiveCamera) {
+    const offset = cam.position.clone().sub(controls.target);
+    const dist   = offset.length();
+    if (dist < 1e-6) return;
+
+    const target  = dist * step;
+    const clamped = THREE.MathUtils.clamp(target, controls.minDistance, controls.maxDistance);
+    if (Math.abs(clamped - target) > 1e-6) pendingZoom = 1;
+
+    offset.setLength(clamped);
+    cam.position.copy(controls.target).add(offset);
+
+  } else {
+    const z  = cam.zoom / step;
+    const cz = THREE.MathUtils.clamp(z, 0.05, 25);
+    if (Math.abs(cz - z) > 1e-6) pendingZoom = 1;
+
+    cam.zoom = cz;
+    cam.updateProjectionMatrix();
+  }
+}
+
+function onWheelZoom(event) {
+  event.preventDefault();
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1;
+  const dy   = THREE.MathUtils.clamp(event.deltaY * unit, -240, 240);
+  if (Math.abs(dy) < 0.01) return;
+
+  const step = Math.exp(dy * 0.0016);
+  pendingZoom = THREE.MathUtils.clamp(
+    pendingZoom * step, ZOOM_PENDING_MIN, ZOOM_PENDING_MAX
+  );
+}
+renderer.domElement.addEventListener('wheel', onWheelZoom, { passive: false });
+
+/* --- Pinch dua jari (touch) --- */
+const activePointers = new Map();
+let pinchPrevDist = 0;
+let gestureTainted = false;
+
+/* ============================ 4. LIGHTS ================================ */
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd8e0ea, 1.15));
+scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(18, -22, 32);
+sun.castShadow = true;
+sun.shadow.mapSize.set(IS_COARSE ? 1024 : 2048, IS_COARSE ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 140 });
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+
+const fillLight = new THREE.DirectionalLight(0xeef5ff, 0.55);
+fillLight.position.set(-16, 20, 14);
+scene.add(fillLight);
+
+/* ============================ 5. GRID & GROUND ========================= */
+const grid = new THREE.GridHelper(80, 80, 0x9aa5b4, 0xdce2ea);
+grid.rotation.x = Math.PI / 2;
+scene.add(grid);
+
+const groundShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(300, 300),
+  new THREE.ShadowMaterial({ opacity: 0.12 })
+);
+groundShadow.receiveShadow = true;
+groundShadow.position.z = -0.002;
+scene.add(groundShadow);
+
+/* ============================ 6. UCS ================================== */
+const ucs = {
+  origin: new THREE.Vector3(0, 0, 0),
+  xAxis:  new THREE.Vector3(1, 0, 0),
+  yAxis:  new THREE.Vector3(0, 1, 0),
+  zAxis:  new THREE.Vector3(0, 0, 1)
+};
+
+const ucsPlane = new THREE.Plane();
+function updateUcsPlane() {
+  ucsPlane.setFromNormalAndCoplanarPoint(ucs.zAxis, ucs.origin);
+}
+updateUcsPlane();
+
+function setUcs(origin, xAxis, yAxis) {
+  ucs.origin.copy(origin);
+  ucs.xAxis.copy(xAxis).normalize();
+  ucs.yAxis.copy(yAxis);
+  ucs.yAxis.addScaledVector(ucs.xAxis, -ucs.yAxis.dot(ucs.xAxis));
+  if (ucs.yAxis.lengthSq() < 1e-6) {
+    const tmp = Math.abs(ucs.xAxis.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+    ucs.yAxis.crossVectors(tmp, ucs.xAxis);
+  }
+  ucs.yAxis.normalize();
+  ucs.zAxis.crossVectors(ucs.xAxis, ucs.yAxis).normalize();
+  updateUcsPlane();
+  updateUcsHelper();
+}
+
+function presetUcs(name) {
+  const O = new THREE.Vector3(0, 0, 0);
+  const X = new THREE.Vector3(1, 0, 0);
+  const Y = new THREE.Vector3(0, 1, 0);
+  const Z = new THREE.Vector3(0, 0, 1);
+  if (name === 'world')  setUcs(O, X, Y);
+  if (name === 'front')  setUcs(O, X, Z);
+  if (name === 'right')  setUcs(O, Y, Z);
+  if (name === 'top')    setUcs(O, X, Y);
+  document.querySelectorAll('[data-ucs]').forEach(b =>
+    b.classList.toggle('active', b.dataset.ucs === name));
+}
+
+function ucsToWorld(u, v, w = 0) {
+  return new THREE.Vector3()
+    .copy(ucs.origin)
+    .addScaledVector(ucs.xAxis, u)
+    .addScaledVector(ucs.yAxis, v)
+    .addScaledVector(ucs.zAxis, w);
+}
+
+function worldToUcs(p) {
+  const d = p.clone().sub(ucs.origin);
+  return { u: d.dot(ucs.xAxis), v: d.dot(ucs.yAxis), w: d.dot(ucs.zAxis) };
+}
+
+/* ---- UCS helper visual ---- */
+const ucsHelper = new THREE.Group();
+scene.add(ucsHelper);
+function updateUcsHelper() {
+  while (ucsHelper.children.length) {
+    const c = ucsHelper.children.pop();
+    c.dispose?.();
+  }
+  const L = 2.6;
+  const mk = (dir, color) => new THREE.ArrowHelper(
+    dir.clone().normalize(), ucs.origin.clone(), L, color, 0.45, 0.28
+  );
+  ucsHelper.add(mk(ucs.xAxis, 0xd92626));
+  ucsHelper.add(mk(ucs.yAxis, 0x1a7f37));
+  ucsHelper.add(mk(ucs.zAxis, 0x0969da));
+}
+updateUcsHelper();
+
+/* ============================ 7. STATE ================================= */
+let shapes      = [];
+let selectedId  = null;       // objek utama (terakhir dipilih)
+let selectedIds = [];         // seluruh objek terpilih (multi-seleksi)
+let _primarySeen = null;
+let multiSelectMode = false;  // mode "Pilih Banyak" (ketuk = tambah/kurangi)
+let tool        = 'select';
+let snapEnabled = true;
+let osnapEnabled = true;
+const SNAP      = 0.5;
+let currentColor = 0x0969da;
+
+/* Mode Face UCS (AutoCAD-style) */
+let faceUcsMode = false;
+
+let undoStack = [], redoStack = [];
+let _uid = 0;
+const uid = () => 's' + (++_uid);
+
+/* ============================ 8. BUILD OBJECT ========================== */
+const shapeGroup = new THREE.Group();  scene.add(shapeGroup);
+const previewGroup = new THREE.Group(); scene.add(previewGroup);
+const lineMats = [];
+const HL_COLOR = new THREE.Color(0xd97706);
+
+function shapeToPoints(s) {
+  if (s.kind === 'line' || s.kind === 'polyline') {
+    return s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+  }
+  if (s.kind === 'rect') {
+    const c = s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+    return [...c, c[0].clone()];
+  }
+  if (s.kind === 'circle') {
+    return s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+  }
+  return [];
+}
+
+function makeLineObject(points, color) {
+  const flat = [];
+  points.forEach(p => flat.push(p.x, p.y, p.z));
+  if (flat.length < 6) flat.push(flat[0], flat[1], flat[2]);
+  const geo = new LineGeometry();
+  geo.setPositions(flat);
+
+  const mat = new LineMaterial({ color, linewidth: 2.8 });
+  mat.resolution.set(innerWidth, innerHeight);
+  lineMats.push(mat);
+  return new Line2(geo, mat);
+}
+
+/* ---- Geometry helpers fillet 3D (silinder & kerucut) ---- */
+function makeRoundedCylinderGeometry(R, H, rBot, rTop, segs = 48, arcSegs = 8) {
+  const rB = Math.max(0, Math.min(rBot || 0, R * 0.49, H * 0.49));
+  const rT = Math.max(0, Math.min(rTop || 0, R * 0.49, H * 0.49));
+  const pts = [];
+  pts.push(new THREE.Vector2(0, -H / 2));
+  if (rB > 1e-4) {
+    pts.push(new THREE.Vector2(R - rB, -H / 2));
+    const c = new THREE.Vector2(R - rB, -H / 2 + rB);
+    for (let i = 1; i <= arcSegs; i++) {
+      const a = -Math.PI / 2 + (i / arcSegs) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(c.x + Math.cos(a) * rB, c.y + Math.sin(a) * rB));
+    }
+  } else {
+    pts.push(new THREE.Vector2(R, -H / 2));
+  }
+  if (rT > 1e-4) {
+    pts.push(new THREE.Vector2(R, H / 2 - rT));
+    const c = new THREE.Vector2(R - rT, H / 2 - rT);
+    for (let i = 1; i <= arcSegs; i++) {
+      const a = (i / arcSegs) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(c.x + Math.cos(a) * rT, c.y + Math.sin(a) * rT));
+    }
+  } else {
+    pts.push(new THREE.Vector2(R, H / 2));
+  }
+  pts.push(new THREE.Vector2(0, H / 2));
+  const geo = new THREE.LatheGeometry(pts, segs);
+  geo.rotateX(Math.PI / 2);
+  return geo;
+}
+
+function makeRoundedConeGeometry(R, H, rBot, segs = 48, arcSegs = 8) {
+  const rB = Math.max(0, Math.min(rBot || 0, R * 0.49, H * 0.49));
+  const pts = [];
+  pts.push(new THREE.Vector2(0, -H / 2));
+  if (rB > 1e-4) {
+    pts.push(new THREE.Vector2(R - rB, -H / 2));
+    const c = new THREE.Vector2(R - rB, -H / 2 + rB);
+    for (let i = 1; i <= arcSegs; i++) {
+      const a = -Math.PI / 2 + (i / arcSegs) * (Math.PI / 2);
+      pts.push(new THREE.Vector2(c.x + Math.cos(a) * rB, c.y + Math.sin(a) * rB));
+    }
+  } else {
+    pts.push(new THREE.Vector2(R, -H / 2));
+  }
+  pts.push(new THREE.Vector2(0, H / 2));
+  const geo = new THREE.LatheGeometry(pts, segs);
+  geo.rotateX(Math.PI / 2);
+  return geo;
+}
+
+/* ---- Fillet 3D per-sisi pada kubus (pakai CSG) ---- */
+function edgeSegment(e, hx, hy, hz) {
+  const axis = Math.floor(e / 4);
+  const s1 = (e % 4) < 2 ? 1 : -1;
+  const s2 = (e % 2) === 0 ? 1 : -1;
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  if (axis === 0) {
+    a.set(-hx, s1 * hy, s2 * hz); b.set(hx, s1 * hy, s2 * hz);
+  } else if (axis === 1) {
+    a.set(s2 * hx, -hy, s1 * hz); b.set(s2 * hx, hy, s1 * hz);
+  } else {
+    a.set(s1 * hx, s2 * hy, -hz); b.set(s1 * hx, s2 * hy, hz);
+  }
+  return { a, b };
+}
+
+function distPointSeg(p, a, b) {
+  const ab = new THREE.Vector3().subVectors(b, a);
+  const ap = new THREE.Vector3().subVectors(p, a);
+  const len2 = ab.lengthSq();
+  let t = len2 > 1e-12 ? ap.dot(ab) / len2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return ap.distanceTo(ab.multiplyScalar(t));
+}
+
+function nearestEdgeIndex(p, hx, hy, hz) {
+  let best = 0, bestD = Infinity;
+  for (let e = 0; e < 12; e++) {
+    const { a, b } = edgeSegment(e, hx, hy, hz);
+    const d = distPointSeg(p, a, b);
+    if (d < bestD) { bestD = d; best = e; }
+  }
+  return best;
+}
+
+function makeEdgeCutterGeo(edgeIdx, hx, hy, hz, r, ext) {
+  const axis = Math.floor(edgeIdx / 4);
+  const s1 = (edgeIdx % 4) < 2 ? 1 : -1;
+  const s2 = (edgeIdx % 2) === 0 ? 1 : -1;
+
+  let HP, HQ, halfLen, basis;
+  if (axis === 0) {
+    HP = hy; HQ = hz; halfLen = hx;
+    basis = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
+  } else if (axis === 1) {
+    HP = hz; HQ = hx; halfLen = hy;
+    basis = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0));
+  } else {
+    HP = hx; HQ = hy; halfLen = hz;
+    basis = new THREE.Matrix4().makeBasis(
+      new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1));
+  }
+
+  const rr = Math.min(r, HP * 0.98, HQ * 0.98);
+  if (rr < 1e-4) return null;
+
+  const cy = HP - rr, cz = HQ - rr;
+  const pts = [];
+  const N = 16;
+  for (let i = 0; i <= N; i++) {
+    const ang = (Math.PI / 2) * (1 - i / N);
+    pts.push([cy + Math.cos(ang) * rr, cz + Math.sin(ang) * rr]);
+  }
+  pts.push([HP + ext, HQ - rr]);
+  pts.push([HP + ext, HQ + ext]);
+  pts.push([HP - rr, HQ + ext]);
+
+  const uv = pts.map(([P, Q]) => [s1 * P, s2 * Q]);
+
+  let area = 0;
+  for (let i = 0; i < uv.length; i++) {
+    const [x1, y1] = uv[i];
+    const [x2, y2] = uv[(i + 1) % uv.length];
+    area += x1 * y2 - x2 * y1;
+  }
+  if (area < 0) uv.reverse();
+
+  const shape = new THREE.Shape();
+  shape.moveTo(uv[0][0], uv[0][1]);
+  for (let i = 1; i < uv.length; i++) shape.lineTo(uv[i][0], uv[i][1]);
+  shape.closePath();
+
+  const depth = 2 * halfLen + 2 * ext;
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth, bevelEnabled: false, steps: 1, curveSegments: 1
+  });
+  geo.translate(0, 0, -depth / 2);
+  geo.applyMatrix4(basis);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function computeBoxFilletGeo(sx, sy, sz, edges, r) {
+  if (!CSG) return null;
+  const { Brush, Evaluator, SUBTRACTION } = CSG;
+  const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+  const ext = 0.004;
+
+  const ev = new Evaluator();
+  ev.attributes = ['position', 'normal'];
+  ev.useGroups = false;
+
+  let brush = new Brush(new THREE.BoxGeometry(sx, sy, sz));
+  brush.updateMatrixWorld();
+
+  const list = [...edges].sort((a, b) => a - b);
+  for (const e of list) {
+    const cg = makeEdgeCutterGeo(e, hx, hy, hz, r, ext);
+    if (!cg) continue;
+    const cb = new Brush(cg);
+    cb.updateMatrixWorld();
+    try {
+      brush = ev.evaluate(brush, cb, SUBTRACTION);
+    } catch (err) {
+      console.warn('Fillet edge gagal', e, err);
+    }
+  }
+  return brush.geometry;
+}
+
+function createObject(s) {
+  const color = new THREE.Color(s.color ?? currentColor);
+  const pos   = s.position || [0, 0, 0];
+
+  if (['line', 'polyline', 'rect', 'circle'].includes(s.kind)) {
+    const obj = makeLineObject(shapeToPoints(s), color);
+    obj.position.set(pos[0], pos[1], pos[2]);
+    if (s.quaternion) obj.quaternion.fromArray(s.quaternion);
+    if (s.scale) obj.scale.fromArray(s.scale);
+    return obj;
+  }
+
+  /* Material CAD Solid: Shaded + PolygonOffset agar garis tepi AutoCAD tajam tanpa Z-fighting */
+  const solidMat = new THREE.MeshStandardMaterial({
+    color,
+    metalness: 0.08,
+    roughness: 0.62,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1
+  });
+
+  let geo;
+
+  switch (s.kind) {
+    case 'box': {
+      const cache = s.geoCache;
+      if (cache && cache.positions && cache.positions.length) {
+        geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(cache.positions, 3));
+        if (cache.normals && cache.normals.length === cache.positions.length) {
+          geo.setAttribute('normal', new THREE.Float32BufferAttribute(cache.normals, 3));
+        } else {
+          geo.computeVertexNormals();
+        }
+        if (cache.indices && cache.indices.length) geo.setIndex(cache.indices);
+      } else if (s.fillet && s.fillet > 0) {
+        const rr = Math.min(s.fillet, s.size[0] * 0.49, s.size[1] * 0.49, s.size[2] * 0.49);
+        geo = new RoundedBoxGeometry(s.size[0], s.size[1], s.size[2], 4, rr);
+      } else {
+        geo = new THREE.BoxGeometry(s.size[0], s.size[1], s.size[2]);
+      }
+      break;
+    }
+    case 'sphere':
+      geo = new THREE.SphereGeometry(s.radius, 32, 24);
+      break;
+    case 'cylinder': {
+      const rb = s.filletBottom || 0;
+      const rt = s.filletTop || 0;
+      if (rb > 0 || rt > 0) {
+        geo = makeRoundedCylinderGeometry(s.radius, s.height, rb, rt);
+      } else {
+        geo = new THREE.CylinderGeometry(s.radius, s.radius, s.height, 48, 1);
+        geo.rotateX(Math.PI / 2);
+      }
+      break;
+    }
+    case 'cone': {
+      const rb = s.filletBottom || 0;
+      if (rb > 0) {
+        geo = makeRoundedConeGeometry(s.radius, s.height, rb);
+      } else {
+        geo = new THREE.ConeGeometry(s.radius, s.height, 48, 1);
+        geo.rotateX(Math.PI / 2);
+      }
+      break;
+    }
+    case 'extrude': {
+      const shape = new THREE.Shape();
+      const p = s.points;
+      shape.moveTo(p[0][0], p[0][1]);
+      for (let i = 1; i < p.length; i++) shape.lineTo(p[i][0], p[i][1]);
+      shape.closePath();
+      geo = new THREE.ExtrudeGeometry(shape, {
+        depth: s.height, bevelEnabled: false, curveSegments: 24
+      });
+      geo.computeVertexNormals();
+      break;
+    }
+    case 'region': {
+      const P = s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+      const n = new THREE.Vector3();
+      for (let i = 0; i < P.length; i++) {            // normal bidang (Newell)
+        const a = P[i], b = P[(i + 1) % P.length];
+        n.x += (a.y - b.y) * (a.z + b.z);
+        n.y += (a.z - b.z) * (a.x + b.x);
+        n.z += (a.x - b.x) * (a.y + b.y);
+      }
+      if (n.lengthSq() < 1e-12) n.set(0, 0, 1);
+      n.normalize();
+      const ref = Math.abs(n.z) < 0.9 ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      const u = new THREE.Vector3().crossVectors(ref, n).normalize();
+      const v = new THREE.Vector3().crossVectors(n, u);
+      const c2 = P.map(q => new THREE.Vector2(q.dot(u), q.dot(v)));
+      const tris = THREE.ShapeUtils.triangulateShape(c2, []);
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(q => [q.x, q.y, q.z]), 3));
+      geo.setIndex(tris.flat());
+      geo.computeVertexNormals();
+      solidMat.side = THREE.DoubleSide;
+      solidMat.transparent = true;
+      solidMat.opacity = 0.6;
+      solidMat.depthWrite = false;
+      break;
+    }
+    case 'csg':
+    case 'mesh': {
+      const d = s.data;
+      geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(d.positions, 3));
+      if (d.normals && d.normals.length === d.positions.length) {
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(d.normals, 3));
+      } else {
+        geo.computeVertexNormals();
+      }
+      if (d.indices && d.indices.length) geo.setIndex(d.indices);
+      break;
+    }
+    default:
+      geo = new THREE.BoxGeometry(1, 1, 1);
+  }
+
+  const mesh = new THREE.Mesh(geo, solidMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.position.set(pos[0], pos[1], pos[2]);
+  if (s.quaternion) mesh.quaternion.fromArray(s.quaternion);
+  if (s.scale) mesh.scale.fromArray(s.scale);
+
+  /* AutoCAD-style CAD Edge Outline (lewati untuk mesh sangat besar agar import tetap ringan) */
+  const vCount = geo.attributes.position ? geo.attributes.position.count : 0;
+  const isHeavyMesh = (s.kind === 'mesh' || s.kind === 'csg') && vCount > 45000;
+  if (!isHeavyMesh) {
+    const thresholdAngle = (s.kind === 'sphere') ? 32 : 22;
+    const edgesGeo = (s.kind === 'csg' && vCount <= 30000) ? cleanEdgesFor(s, geo, thresholdAngle)
+                                                          : new THREE.EdgesGeometry(geo, thresholdAngle);
+    const edgesMat = new THREE.LineBasicMaterial({
+      color: 0x111827,
+      transparent: true,
+      opacity: 0.88
+    });
+    const outline = new THREE.LineSegments(edgesGeo, edgesMat);
+    outline.name = 'cadOutline';
+    outline.raycast = () => {}; // Abaikan raycast agar klik selalu mengenai mesh utama
+    mesh.add(outline);
+  }
+
+  return mesh;
+}
+
+/* ---- Garis tepi bersih untuk hasil boolean ----
+   1) las vertex, 2) perbaiki T-junction (sisi yang dilalui vertex lain dipecah),
+   3) sisi dianggap "tepi" bila NORMAL permukaannya berbeda di kedua sisi (bukan dari bentuk segitiga
+      sliver hasil boolean), jadi permukaan datar/lengkung tampil mulus seperti AutoCAD. */
+const _cleanEdgeCache = new WeakMap();
+function buildCleanEdges(geo, angleDeg) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal;
+  const nV = pos.count, src = geo.index ? geo.index.array : null;
+  geo.computeBoundingBox();
+  const diag = geo.boundingBox.getSize(new THREE.Vector3()).length() || 1;
+  const q = diag * 1e-5, tol = diag * 2e-5;
+
+  // las vertex berdasar posisi
+  const map = new Map(), V = [], remap = new Int32Array(nV);
+  for (let i = 0; i < nV; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const k = Math.round(x / q) + '_' + Math.round(y / q) + '_' + Math.round(z / q);
+    let id = map.get(k);
+    if (id === undefined) { id = V.length; V.push([x, y, z]); map.set(k, id); }
+    remap[i] = id;
+  }
+  const nrm = i => {                                    // normal per-sudut (ternormalisasi)
+    const n = new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i));
+    return n.lengthSq() ? n.normalize() : n;
+  };
+  // segitiga: {v:[a,b,c], n:[Vector3 x3]}
+  let T = [];
+  const nI = src ? src.length : nV;
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
+  for (let i = 0; i < nI; i += 3) {
+    const ix = [src ? src[i] : i, src ? src[i + 1] : i + 1, src ? src[i + 2] : i + 2];
+    const v = ix.map(k => remap[k]);
+    if (v[0] === v[1] || v[1] === v[2] || v[0] === v[2]) continue;
+    let n;
+    if (nor) n = ix.map(nrm);
+    else {
+      A.fromArray(V[v[0]]); B.fromArray(V[v[1]]); C.fromArray(V[v[2]]);
+      const f = B.clone().sub(A).cross(C.clone().sub(A)).normalize();
+      n = [f, f, f];
+    }
+    T.push({ v, n });
+  }
+
+  // perbaiki T-junction
+  const ek = (a, b) => a < b ? a * 4294967296 + b : b * 4294967296 + a;
+  for (let pass = 0; pass < 6; pass++) {
+    const cnt = new Map();
+    for (const t of T) for (let e = 0; e < 3; e++) { const k = ek(t.v[e], t.v[(e + 1) % 3]); cnt.set(k, (cnt.get(k) || 0) + 1); }
+    const bnd = [];
+    T.forEach((t, ti) => { for (let e = 0; e < 3; e++) if (cnt.get(ek(t.v[e], t.v[(e + 1) % 3])) === 1) bnd.push([ti, e]); });
+    if (!bnd.length || bnd.length * V.length > 6e7) break;
+    const done = new Set(), out = [];
+    for (const [ti, e] of bnd) {
+      if (done.has(ti)) continue;
+      const t = T[ti], ia = e, ib = (e + 1) % 3, ic = (e + 2) % 3;
+      const a = t.v[ia], b = t.v[ib], Pa = V[a], Pb = V[b];
+      const dx = Pb[0] - Pa[0], dy = Pb[1] - Pa[1], dz = Pb[2] - Pa[2];
+      const L2 = dx * dx + dy * dy + dz * dz;
+      if (L2 < 1e-18) continue;
+      const lo = [Math.min(Pa[0], Pb[0]) - tol, Math.min(Pa[1], Pb[1]) - tol, Math.min(Pa[2], Pb[2]) - tol];
+      const hi = [Math.max(Pa[0], Pb[0]) + tol, Math.max(Pa[1], Pb[1]) + tol, Math.max(Pa[2], Pb[2]) + tol];
+      const on = [];
+      for (let v = 0; v < V.length; v++) {
+        if (v === a || v === b) continue;
+        const P = V[v];
+        if (P[0] < lo[0] || P[0] > hi[0] || P[1] < lo[1] || P[1] > hi[1] || P[2] < lo[2] || P[2] > hi[2]) continue;
+        const u = ((P[0] - Pa[0]) * dx + (P[1] - Pa[1]) * dy + (P[2] - Pa[2]) * dz) / L2;
+        if (u <= 1e-6 || u >= 1 - 1e-6) continue;
+        const ex = Pa[0] + dx * u - P[0], ey = Pa[1] + dy * u - P[1], ez = Pa[2] + dz * u - P[2];
+        if (ex * ex + ey * ey + ez * ez <= tol * tol) on.push([u, v]);
+      }
+      if (!on.length) continue;
+      on.sort((m, n) => m[0] - n[0]);
+      const chain = [[0, a], ...on, [1, b]];
+      const nrmAt = u => t.n[ia].clone().lerp(t.n[ib], u).normalize();
+      for (let i = 0; i < chain.length - 1; i++) {
+        out.push({
+          v: [chain[i][1], chain[i + 1][1], t.v[ic]],
+          n: [nrmAt(chain[i][0]), nrmAt(chain[i + 1][0]), t.n[ic]]
+        });
+      }
+      done.add(ti);
+    }
+    if (!done.size) break;
+    T = T.filter((_, i) => !done.has(i)).concat(out);
+  }
+
+  // kumpulkan sisi -> segitiga tetangga, bandingkan normal
+  const cosT = Math.cos(THREE.MathUtils.degToRad(angleDeg));
+  const edges = new Map();
+  for (const t of T) for (let e = 0; e < 3; e++) {
+    const a = t.v[e], b = t.v[(e + 1) % 3];
+    const k = ek(a, b), rec = { a, b, na: t.n[e], nb: t.n[(e + 1) % 3] };
+    const l = edges.get(k); if (l) l.push(rec); else edges.set(k, [rec]);
+  }
+  const outPos = [];
+  edges.forEach(list => {
+    if (list.length < 2) return;                       // sisi terbuka sisa: abaikan
+    let sharp = false;
+    for (let i = 0; i < list.length && !sharp; i++) for (let j = i + 1; j < list.length && !sharp; j++) {
+      const p = list[i], r = list[j];
+      const rA = r.a === p.a ? r.na : r.nb, rB = r.a === p.a ? r.nb : r.na;   // samakan urutan titik ujung
+      if (p.na.dot(rA) < cosT || p.nb.dot(rB) < cosT) sharp = true;
+    }
+    if (sharp) outPos.push(...V[list[0].a], ...V[list[0].b]);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(outPos, 3));
+  return g;
+}
+
+function cleanEdgesFor(s, geo, angle) {
+  const key = s.data || s;
+  const hit = _cleanEdgeCache.get(key);
+  if (hit && hit.n === geo.attributes.position.count) return hit.g.clone();
+  let eg;
+  try { eg = buildCleanEdges(geo, angle); }
+  catch (e) { console.warn(e); eg = new THREE.EdgesGeometry(geo, angle); }
+  _cleanEdgeCache.set(key, { n: geo.attributes.position.count, g: eg });
+  return eg.clone();
+}
+
+/* ============================ 9. REBUILD =============================== */
+function disposeObject(o) {
+  o.children?.forEach(c => {
+    c.geometry?.dispose?.();
+    c.material?.dispose?.();
+  });
+  o.geometry?.dispose?.();
+  const mats = Array.isArray(o.material) ? o.material : [o.material];
+  mats.forEach(m => m?.dispose?.());
+}
+
+function rebuild() {
+  tcontrols.detach();
+  [...shapeGroup.children].forEach(o => { shapeGroup.remove(o); disposeObject(o); });
+  lineMats.length = 0;
+
+  shapes.forEach(s => {
+    const obj = createObject(s);
+    obj.userData.id = s.id;
+    shapeGroup.add(obj);
+  });
+
+  if (selectedId && !shapes.some(s => s.id === selectedId)) selectedId = null;
+  rebuildSnapCache();
+  syncSelection();
+  updateStatus();
+}
+
+/* ============================ 10. SELEKSI ============================== */
+function applyHighlight(obj, on) {
+  const s = shapes.find(x => x.id === obj.userData.id);
+  const base = new THREE.Color(s?.color ?? currentColor);
+
+  if (obj.isLine2 || obj.isLineSegments2) {
+    obj.material.color.copy(on ? HL_COLOR : base);
+    obj.material.linewidth = on ? 4.8 : 2.8;
+  } else if (obj.material) {
+    obj.material.color.copy(on ? HL_COLOR : base);
+    if (obj.material.emissive) {
+      obj.material.emissive.setHex(on ? 0x3b1f00 : 0x000000);
+    }
+    const outline = obj.getObjectByName('cadOutline');
+    if (outline && outline.material) {
+      outline.material.color.setHex(on ? 0x0969da : 0x111827);
+      outline.material.opacity = on ? 1.0 : 0.88;
+    }
+  }
+}
+
+/* Seleksi jamak: selectedId = objek utama, selectedIds = semua yang terpilih.
+   Kode lama yang cuma mengisi selectedId tetap jalan (otomatis jadi seleksi tunggal). */
+function reconcileSel() {
+  if (selectedId !== _primarySeen) selectedIds = selectedId ? [selectedId] : [];
+  selectedIds = selectedIds.filter(id => shapes.some(s => s.id === id));
+  if (!selectedIds.includes(selectedId)) selectedId = selectedIds[selectedIds.length - 1] || null;
+  _primarySeen = selectedId;
+}
+function selList() { reconcileSel(); return selectedIds.slice(); }
+function selShapes() { return selList().map(id => shapes.find(x => x.id === id)).filter(Boolean); }
+
+function setSelection(ids) {
+  selectedIds = [...new Set(ids)].filter(Boolean);
+  selectedId = selectedIds[selectedIds.length - 1] || null;
+  _primarySeen = selectedId;
+  syncSelection();
+}
+
+/* Pivot gizmo untuk banyak objek */
+const multiPivot = new THREE.Object3D();
+scene.add(multiPivot);
+
+function attachMulti(objs, alignQuat) {
+  const box = new THREE.Box3();
+  objs.forEach(o => { o.updateWorldMatrix(true, true); box.expandByObject(o); });
+  const c = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+  multiPivot.position.copy(c);
+  if (alignQuat) multiPivot.quaternion.copy(alignQuat); else multiPivot.quaternion.identity();
+  multiPivot.scale.set(1, 1, 1);
+  multiPivot.updateMatrix();
+  multiPivot.updateMatrixWorld(true);
+  tcontrols.attach(multiPivot);
+}
+
+function syncSelection() {
+  reconcileSel();
+  shapeGroup.children.forEach(o => applyHighlight(o, false));
+  const objs = selectedIds
+    .map(id => shapeGroup.children.find(o => o.userData.id === id))
+    .filter(Boolean);
+  objs.forEach(o => applyHighlight(o, true));
+
+  if (objs.length === 1) {
+    // gizmo di pusat bounding box objek (bukan di titik asal objek), sumbu mengikuti rotasi objek
+    attachMulti(objs, objs[0].quaternion);
+  } else if (objs.length > 1) {
+    attachMulti(objs);
+  } else {
+    tcontrols.detach();
+    selectedId = null; selectedIds = []; _primarySeen = null;
+  }
+  updateStatus();
+}
+
+function pickShapeId(event) {
+  setRayFromEvent(event);
+  const hits = raycaster.intersectObjects(shapeGroup.children, true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o.parent && o.parent !== shapeGroup) o = o.parent;
+  return o.userData.id || null;
+}
+
+function selectAt(event) {
+  const additive = !!(event && (event.shiftKey || event.ctrlKey || event.metaKey)) || multiSelectMode;
+  const id = pickShapeId(event);
+
+  if (!id) {
+    if (!additive) setSelection([]);
+    return;
+  }
+  if (additive) {
+    const cur = selList();
+    const i = cur.indexOf(id);
+    if (i >= 0) cur.splice(i, 1); else cur.push(id);
+    setSelection(cur);
+  } else {
+    setSelection([id]);
+  }
+}
+
+/* ============================ 11. TRANSFORM GIZMO ====================== */
+const tcontrols = new TransformControls(activeCamera, renderer.domElement);
+tcontrols.setSize(IS_COARSE ? 1.35 : 0.9);
+tcontrols.setMode('translate');
+scene.add(tcontrols);
+
+tcontrols.addEventListener('dragging-changed', e => {
+  controls.enabled = !e.value;
+  if (e.value) {
+    // Saat gizmo mulai diseret di HP, batalkan aksi sentuh biasa
+    tp = null;
+    hideAim();
+  }
+});
+let multiBase = null;
+function captureMultiBase() {
+  multiPivot.updateMatrix();
+  multiBase = {
+    pivot: multiPivot.matrix.clone(),
+    items: selectedIds.map(id => {
+      const o = shapeGroup.children.find(c => c.userData.id === id);
+      if (!o) return null;
+      o.updateMatrix();
+      return { o, id, m: o.matrix.clone() };
+    }).filter(Boolean)
+  };
+}
+function applyMultiTransform() {
+  if (!multiBase) captureMultiBase();
+  multiPivot.updateMatrix();
+  const delta = multiPivot.matrix.clone().multiply(multiBase.pivot.clone().invert());
+  const M = new THREE.Matrix4();
+  for (const it of multiBase.items) {
+    M.multiplyMatrices(delta, it.m);
+    M.decompose(it.o.position, it.o.quaternion, it.o.scale);
+    const sh = shapes.find(x => x.id === it.id);
+    if (sh) {
+      sh.position   = [it.o.position.x, it.o.position.y, it.o.position.z];
+      sh.quaternion = [it.o.quaternion.x, it.o.quaternion.y, it.o.quaternion.z, it.o.quaternion.w];
+      sh.scale      = [it.o.scale.x, it.o.scale.y, it.o.scale.z];
+    }
+  }
+  rebuildSnapCache();
+}
+tcontrols.addEventListener('mouseDown', () => {
+  pushHistory();
+  if (tcontrols.object === multiPivot) captureMultiBase();
+});
+tcontrols.addEventListener('objectChange', () => {
+  const obj = tcontrols.object;
+  if (!obj) return;
+  if (obj === multiPivot) { applyMultiTransform(); return; }
+  const s = shapes.find(x => x.id === obj.userData.id);
+  if (s) {
+    s.position   = [obj.position.x, obj.position.y, obj.position.z];
+    s.quaternion = [obj.quaternion.x, obj.quaternion.y, obj.quaternion.z, obj.quaternion.w];
+    s.scale      = [obj.scale.x, obj.scale.y, obj.scale.z];
+    rebuildSnapCache();
+  }
+});
+
+/* ============================ 12. RAYCAST & SNAP ======================= */
+const raycaster  = new THREE.Raycaster();
+raycaster.params.Line2 = { threshold: 6 };
+const ndc        = new THREE.Vector2();
+const _hit       = new THREE.Vector3();
+
+let snapCache    = [];
+let activeSnap   = null;
+const SNAP_PX    = 14;
+let touchAiming  = false;
+
+const SNAP_LABEL = { end: 'Ujung', mid: 'Tengah', center: 'Pusat', quad: 'Kuadran' };
+const SNAP_PRIO  = { end: 0, mid: 0.25, center: 0.45, quad: 0.45 };
+
+const markerEl  = document.getElementById('snapMarker');
+const snapIcon  = document.getElementById('snapIcon');
+const snapLabel = document.getElementById('snapLabel');
+let markerType  = null;
+
+function getSnapPointsForShape(s) {
+  const off = s.position || [0, 0, 0];
+  const offV = new THREE.Vector3(off[0], off[1], off[2] || 0);
+  const out = [];
+  const push = (p, type) => out.push({ pos: p.clone().add(offV), type });
+
+  if (s.kind === 'line' || s.kind === 'polyline') {
+    const pts = s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+    for (const p of pts) push(p, 'end');
+    for (let i = 0; i < pts.length - 1; i++) {
+      push(pts[i].clone().add(pts[i + 1]).multiplyScalar(0.5), 'mid');
+    }
+  } else if (s.kind === 'rect') {
+    const c = s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+    for (const p of c) push(p, 'end');
+    for (let i = 0; i < 4; i++) {
+      const a = c[i], b = c[(i + 1) % 4];
+      push(a.clone().add(b).multiplyScalar(0.5), 'mid');
+    }
+    const center = c.reduce((acc, v) => acc.add(v), new THREE.Vector3()).multiplyScalar(0.25);
+    push(center, 'center');
+  } else if (s.kind === 'circle') {
+    const center = new THREE.Vector3(...s.center);
+    push(center, 'center');
+    const n = s.points.length - 1;
+    for (const idx of [0, Math.floor(n / 4), Math.floor(n / 2), Math.floor(3 * n / 4)]) {
+      const p = s.points[idx];
+      if (p) push(new THREE.Vector3(p[0], p[1], p[2] || 0), 'quad');
+    }
+  } else if (s.kind === 'region') {
+    const pts = s.points.map(p => new THREE.Vector3(p[0], p[1], p[2] || 0));
+    for (const p of pts) push(p, 'end');
+    for (let i = 0; i < pts.length; i++) push(pts[i].clone().add(pts[(i + 1) % pts.length]).multiplyScalar(0.5), 'mid');
+    push(pts.reduce((a, v) => a.add(v), new THREE.Vector3()).multiplyScalar(1 / pts.length), 'center');
+  } else if (['box', 'sphere', 'cylinder', 'cone', 'extrude', 'csg', 'mesh'].includes(s.kind)) {
+    return getSnapPoints3D(s);
+  }
+  return out;
+}
+
+/* ---- OSNAP objek 3D: titik diambil dari geometri nyata, lalu diubah ke koordinat dunia ---- */
+function computeLocalSnap3D(kind, geo) {
+  const pts = [];
+  const seen = new Set();
+  const add = (x, y, z, type) => {
+    const k = type + Math.round(x * 500) + '_' + Math.round(y * 500) + '_' + Math.round(z * 500);
+    if (seen.has(k)) return;
+    seen.add(k);
+    pts.push({ p: new THREE.Vector3(x, y, z), type });
+  };
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  if (!bb || bb.isEmpty()) return pts;
+  const c = bb.getCenter(new THREE.Vector3());
+  const sz = bb.getSize(new THREE.Vector3());
+
+  if (kind === 'sphere') {
+    add(c.x, c.y, c.z, 'center');
+    add(bb.max.x, c.y, c.z, 'quad'); add(bb.min.x, c.y, c.z, 'quad');
+    add(c.x, bb.max.y, c.z, 'quad'); add(c.x, bb.min.y, c.z, 'quad');
+    add(c.x, c.y, bb.max.z, 'quad'); add(c.x, c.y, bb.min.z, 'quad');
+    return pts;
+  }
+  if (kind === 'cylinder' || kind === 'cone') {
+    const rx = sz.x / 2, ry = sz.y / 2;
+    const ring = z => {
+      add(c.x, c.y, z, 'center');
+      add(c.x + rx, c.y, z, 'quad'); add(c.x - rx, c.y, z, 'quad');
+      add(c.x, c.y + ry, z, 'quad'); add(c.x, c.y - ry, z, 'quad');
+    };
+    ring(bb.min.z);
+    if (kind === 'cylinder') ring(bb.max.z);
+    else add(c.x, c.y, bb.max.z, 'end');        // puncak kerucut
+    add(c.x, c.y, c.z, 'center');                // pusat massa
+    return pts;
+  }
+
+  // box / extrude / csg / mesh: pakai sisi tajam (edge) dari geometri
+  add(c.x, c.y, c.z, 'center');
+  let edges = null;
+  try { edges = (kind === 'csg' && geo.attributes.position.count <= 30000)
+          ? cleanEdgesFor({ data: geo }, geo, 25) : new THREE.EdgesGeometry(geo, 25); } catch (e) {}
+  const pa = edges && edges.attributes.position;
+  const nSeg = pa ? pa.count / 2 : 0;
+  if (pa && nSeg > 0 && nSeg <= 1500) {
+    for (let i = 0; i < pa.count; i += 2) {
+      const ax = pa.getX(i), ay = pa.getY(i), az = pa.getZ(i);
+      const bx = pa.getX(i + 1), by = pa.getY(i + 1), bz = pa.getZ(i + 1);
+      add(ax, ay, az, 'end');
+      add(bx, by, bz, 'end');
+      add((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2, 'mid');
+    }
+  } else {
+    // model terlalu rapat: cukup sudut bounding box
+    for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) add(x, y, z, 'end');
+  }
+  if (edges) edges.dispose();
+  if (kind === 'box') {
+    // pusat tiap sisi
+    add(bb.min.x, c.y, c.z, 'center'); add(bb.max.x, c.y, c.z, 'center');
+    add(c.x, bb.min.y, c.z, 'center'); add(c.x, bb.max.y, c.z, 'center');
+    add(c.x, c.y, bb.min.z, 'center'); add(c.x, c.y, bb.max.z, 'center');
+  }
+  return pts;
+}
+
+function getSnapPoints3D(s) {
+  const obj = shapeGroup.children.find(o => o.userData.id === s.id);
+  if (!obj) return [];
+  obj.updateMatrixWorld(true);
+  let mesh = null;
+  obj.traverse(o => { if (!mesh && o.isMesh && o.geometry) mesh = o; });
+  if (!mesh) return [];
+  if (!mesh.userData.snapLocal || mesh.userData.snapGeo !== mesh.geometry.uuid) {
+    mesh.userData.snapLocal = computeLocalSnap3D(s.kind, mesh.geometry);
+    mesh.userData.snapGeo = mesh.geometry.uuid;
+  }
+  const out = [];
+  for (const it of mesh.userData.snapLocal) {
+    out.push({ pos: it.p.clone().applyMatrix4(mesh.matrixWorld), type: it.type, is3d: true });
+  }
+  return out;
+}
+
+function rebuildSnapCache() {
+  snapCache = [];
+  for (const s of shapes) {
+    const pts = getSnapPointsForShape(s);
+    for (const p of pts) { p.sid = s.id; snapCache.push(p); }
+  }
+}
+
+function pixelsToWorld(px, at) {
+  if (activeCamera.isOrthographicCamera) {
+    return (activeCamera.top - activeCamera.bottom) / innerHeight * px;
+  }
+  const d = activeCamera.position.distanceTo(at);
+  const h = 2 * d * Math.tan(THREE.MathUtils.degToRad(activeCamera.fov) / 2);
+  return h / innerHeight * px;
+}
+
+function setRayFromEvent(event) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.x =  ((event.clientX - r.left) / r.width)  * 2 - 1;
+  ndc.y = -((event.clientY - r.top)  / r.height) * 2 + 1;
+  raycaster.setFromCamera(ndc, activeCamera);
+}
+
+function groundPoint(event, noSnap = false) {
+  setRayFromEvent(event);
+  const hasPlane = !!raycaster.ray.intersectPlane(ucsPlane, _hit);
+  const worldP = hasPlane ? _hit.clone() : null;
+
+  if (noSnap) { activeSnap = null; return worldP; }
+
+  if (osnapEnabled && tool !== 'select') {
+    // Pencocokan di ruang layar -> titik 3D (di luar bidang UCS) pun bisa di-snap
+    const rect = renderer.domElement.getBoundingClientRect();
+    const tolPx = touchAiming ? 26 : SNAP_PX;
+    const px = event.clientX - rect.left, py = event.clientY - rect.top;
+    const v = new THREE.Vector3();
+    let best = null, bestScore = Infinity;
+    // Tool yang menggambar di bidang UCS hanya boleh snap ke titik yang benar-benar sebidang UCS,
+    // kalau tidak hasilnya diproyeksikan dan meleset dari titik yang terlihat.
+    const planeBound = ['rect', 'circle', 'box', 'sphere', 'cylinder', 'cone'].includes(tool);
+    const test = (pos, type) => {
+      if (planeBound && Math.abs(ucsPlane.distanceToPoint(pos)) > 0.002) return;
+      v.copy(pos).project(activeCamera);
+      if (v.z > 1 || v.z < -1) return;
+      const dx = (v.x * 0.5 + 0.5) * rect.width  - px;
+      const dy = (-v.y * 0.5 + 0.5) * rect.height - py;
+      const d = Math.hypot(dx, dy);
+      if (d > tolPx) return;
+      const score = d + tolPx * (SNAP_PRIO[type] ?? 0.5);
+      if (score < bestScore) { bestScore = score; best = { pos, type }; }
+    };
+    for (const c of snapCache) test(c.pos, c.type);
+    if (tool !== 'line') for (const pp of pending) test(pp, 'end');
+
+    if (best) {
+      activeSnap = { pos: best.pos.clone(), type: best.type };
+      return activeSnap.pos.clone();
+    }
+  }
+
+  activeSnap = null;
+  if (!worldP) return null;
+  if (snapEnabled) {
+    const uc = worldToUcs(worldP);
+    const u = Math.round(uc.u / SNAP) * SNAP;
+    const v = Math.round(uc.v / SNAP) * SNAP;
+    return ucsToWorld(u, v, 0);
+  }
+  return worldP;
+}
+
+/* ---- marker visual ---- */
+function setMarkerShape(type) {
+  if (markerType === type) return;
+  markerType = type;
+  const stroke = 'fill="none" stroke="#d97706" stroke-width="2.2"';
+  let inner = '';
+  if (type === 'end')         inner = `<rect x="4.5" y="4.5" width="11" height="11" ${stroke}/>`;
+  else if (type === 'mid')    inner = `<polygon points="10,3.5 16.5,16.5 3.5,16.5" ${stroke} stroke-linejoin="round"/>`;
+  else if (type === 'center') inner = `<circle cx="10" cy="10" r="6" ${stroke}/>`;
+  else                        inner = `<polygon points="10,2.5 17.5,10 10,17.5 2.5,10" ${stroke} stroke-linejoin="round"/>`;
+  snapIcon.innerHTML = inner;
+  snapLabel.textContent = SNAP_LABEL[type] || '';
+}
+
+function positionMarker() {
+  if (!activeSnap) { markerEl.style.display = 'none'; return; }
+  const v = activeSnap.pos.clone().project(activeCamera);
+  if (v.z > 1) { markerEl.style.display = 'none'; return; }
+  setMarkerShape(activeSnap.type);
+  markerEl.style.display = 'block';
+  markerEl.style.left = ((v.x * 0.5 + 0.5) * innerWidth) + 'px';
+  markerEl.style.top  = ((-v.y * 0.5 + 0.5) * innerHeight) + 'px';
+}
+
+function hideMarker() {
+  activeSnap = null;
+  markerEl.style.display = 'none';
+}
+
+/* ============================ 13. HISTORY ============================== */
+function hasHeavyMeshData() {
+  for (const s of shapes) {
+    if ((s.kind === 'mesh' || s.kind === 'csg') && s.data && s.data.positions) {
+      if (s.data.positions.length > 150000) return true;
+    }
+  }
+  return false;
+}
+
+function pushHistory() {
+  undoStack.push(JSON.stringify(shapes));
+  const maxHist = hasHeavyMeshData() ? 8 : 80;
+  while (undoStack.length > maxHist) undoStack.shift();
+  redoStack.length = 0;
+}
+
+function undo() {
+  if (!undoStack.length) return toast('Tidak ada yang bisa di-undo');
+  redoStack.push(JSON.stringify(shapes));
+  shapes = JSON.parse(undoStack.pop());
+  selectedId = null;
+  rebuild();
+}
+
+function redo() {
+  if (!redoStack.length) return toast('Tidak ada yang bisa di-redo');
+  undoStack.push(JSON.stringify(shapes));
+  shapes = JSON.parse(redoStack.pop());
+  selectedId = null;
+  rebuild();
+}
+
+/* ============================ 14. PREVIEW ============================== */
+const previewMat = new THREE.LineBasicMaterial({ color: 0xd97706 });
+
+function clearPreview() {
+  [...previewGroup.children].forEach(o => {
+    previewGroup.remove(o);
+    o.geometry?.dispose?.();
+  });
+}
+
+function buildPreview(cur) {
+  clearPreview();
+  if (!pending.length) return;
+
+  if (tool === 'line') {
+    previewGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([pending[0], cur]), previewMat));
+
+  } else if (tool === 'polyline') {
+    previewGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([...pending, cur]), previewMat));
+
+  } else if (tool === 'rect') {
+    const a = pending[0];
+    const ua = worldToUcs(a), ub = worldToUcs(cur);
+    const u0 = Math.min(ua.u, ub.u), u1 = Math.max(ua.u, ub.u);
+    const v0 = Math.min(ua.v, ub.v), v1 = Math.max(ua.v, ub.v);
+    const c = [ucsToWorld(u0, v0), ucsToWorld(u1, v0),
+               ucsToWorld(u1, v1), ucsToWorld(u0, v1)];
+    previewGroup.add(new THREE.LineLoop(
+      new THREE.BufferGeometry().setFromPoints(c), previewMat));
+
+  } else if (tool === 'circle') {
+    const c = pending[0];
+    const cc = worldToUcs(c), pc = worldToUcs(cur);
+    const r = Math.hypot(pc.u - cc.u, pc.v - cc.v);
+    const pts = [];
+    for (let i = 0; i <= 64; i++) {
+      const t = (i / 64) * Math.PI * 2;
+      pts.push(ucsToWorld(cc.u + Math.cos(t) * r, cc.v + Math.sin(t) * r));
+    }
+    previewGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts), previewMat));
+  }
+}
+
+/* ============================ 15. TOOLS ================================ */
+const pending = [];
+
+const HINTS = {
+  select:   'Klik objek untuk memilih · Shift+klik tambah/kurangi · Tarik kotak di area kosong (→ Window, ← Crossing) · G/R/S = move/putar/skala',
+  line:     'Klik titik awal, lalu titik akhir',
+  polyline: 'Klik titik-titik · Enter / dobel-klik selesai · Esc batal',
+  rect:     'Klik dua sudut yang berlawanan',
+  circle:   'Klik pusat, lalu klik untuk radius',
+  trim:     'Klik pada bagian garis yang ingin dipangkas (butuh garis pemotong)',
+  fillet:   'Klik pada sudut polyline/persegi untuk fillet 2D (radius di panel kanan)',
+  fillet3d: 'Klik sisi/rim solid untuk fillet 3D · klik lagi untuk hapus · radius di panel kanan',
+  box:      'Klik pada bidang UCS untuk menempatkan kubus',
+  sphere:   'Klik untuk menempatkan bola',
+  cylinder: 'Klik untuk menempatkan silinder (sejajar sumbu UCS Z)',
+  cone:     'Klik untuk menempatkan kerucut'
+};
+
+function setTool(t) {
+  if (navMode) setNav(navMode);
+  if (faceUcsMode) {
+    faceUcsMode = false;
+    const b = document.getElementById('btnFaceUcs');
+    if (b) b.classList.remove('active');
+  }
+
+  pending.length = 0;
+  clearPreview();
+  hideMarker();
+  hoverLine.visible = false;
+  tool = t;
+
+  document.querySelectorAll('[data-tool]').forEach(b =>
+    b.classList.toggle('active', b.dataset.tool === t));
+
+  document.getElementById('hint').textContent = HINTS[t] || '';
+
+  if (t !== 'select') {
+    selectedId = null;
+    syncSelection();
+    canvas.style.cursor = 'crosshair';
+  } else {
+    canvas.style.cursor = 'default';
+  }
+}
+
+function addShape(s) {
+  s.id = uid();
+  s.color = s.color ?? currentColor;
+  s.position = s.position ?? [0, 0, 0];
+  shapes.push(s);
+  rebuild();
+  return s;
+}
+
+function finishPolyline() {
+  const pts = [];
+  for (const p of pending) {
+    const last = pts[pts.length - 1];
+    if (!last || last.distanceTo(p) > 0.001) pts.push(p);
+  }
+  if (pts.length >= 2) {
+    pushHistory();
+    addShape({ kind: 'polyline', points: pts.map(p => [p.x, p.y, p.z]) });
+  }
+  pending.length = 0;
+  clearPreview();
+}
+
+/* ============================ 16. UCS 3-POINT SET ====================== */
+let ucsPointMode = 0;
+const ucsPoints = [];
+
+function startSetUcs() {
+  setTool('select');
+  ucsPointMode = 1;
+  ucsPoints.length = 0;
+  canvas.style.cursor = 'crosshair';
+  document.getElementById('hint').textContent = 'Klik titik asal UCS (origin)';
+  toast('Klik titik asal UCS');
+}
+
+function handleUcsClick(event) {
+  const p = groundPoint(event);
+  if (!p) return;
+  ucsPoints.push(p.clone());
+
+  if (ucsPoints.length === 1) {
+    document.getElementById('hint').textContent = 'Klik titik arah X (sumbu U)';
+    toast('Klik titik arah X');
+  } else if (ucsPoints.length === 2) {
+    document.getElementById('hint').textContent = 'Klik titik arah Y (sumbu V)';
+    toast('Klik titik arah Y');
+  } else {
+    const O = ucsPoints[0];
+    const X = ucsPoints[1].clone().sub(O);
+    if (X.lengthSq() < 1e-6) {
+      toast('X tidak valid, ulangi');
+      ucsPoints.length = 0; ucsPointMode = 1;
+      return;
+    }
+    X.normalize();
+    let Y = ucsPoints[2].clone().sub(O);
+    Y.addScaledVector(X, -Y.dot(X));
+    if (Y.lengthSq() < 1e-6) {
+      toast('Y tidak valid, ulangi');
+      ucsPoints.length = 0; ucsPointMode = 1;
+      return;
+    }
+    Y.normalize();
+    setUcs(O, X, Y);
+    ucsPointMode = 0;
+    canvas.style.cursor = 'default';
+    setTool('select');
+    toast('UCS diperbarui');
+  }
+}
+
+/* ============================ 16b. FACE UCS (AutoCAD-style) ========== */
+function toggleFaceUcs() {
+  if (faceUcsMode) {
+    faceUcsMode = false;
+    document.getElementById('btnFaceUcs').classList.remove('active');
+    canvas.style.cursor = tool === 'select' ? 'default' : 'crosshair';
+    document.getElementById('hint').textContent = HINTS[tool] || '';
+    return;
+  }
+
+  setTool('select');
+  faceUcsMode = true;
+  document.getElementById('btnFaceUcs').classList.add('active');
+  canvas.style.cursor = 'crosshair';
+  document.getElementById('hint').textContent =
+    'Klik permukaan solid untuk set UCS ke face · Esc keluar';
+  toast('Klik face solid');
+}
+
+function handleFaceUcsClick(event) {
+  setRayFromEvent(event);
+  const hits = raycaster.intersectObjects(shapeGroup.children, true);
+
+  if (!hits.length) {
+    toast('Tidak ada face solid di titik ini');
+    return;
+  }
+
+  const hit = hits[0];
+  if (!hit.face) {
+    toast('Face tidak terdeteksi — klik area solid, bukan garis');
+    return;
+  }
+
+  let obj = hit.object;
+  while (obj.parent && obj.parent !== shapeGroup) obj = obj.parent;
+  obj.updateWorldMatrix(true, false);
+
+  const normalMatrix = new THREE.Matrix3().getNormalMatrix(obj.matrixWorld);
+  const zAxis = hit.face.normal.clone().applyMatrix3(normalMatrix).normalize();
+  const origin = hit.point.clone();
+
+  let yHint;
+  if (Math.abs(zAxis.z) > 0.9) {
+    yHint = new THREE.Vector3(0, 1, 0);
+  } else {
+    yHint = new THREE.Vector3(0, 0, 1);
+  }
+
+  let yAxis = yHint.clone().addScaledVector(zAxis, -yHint.dot(zAxis));
+  if (yAxis.lengthSq() < 0.01) {
+    yAxis.set(1, 0, 0).addScaledVector(zAxis, -zAxis.x);
+  }
+  yAxis.normalize();
+
+  const xAxis = new THREE.Vector3().crossVectors(yAxis, zAxis).normalize();
+
+  setUcs(origin, xAxis, yAxis);
+
+  faceUcsMode = false;
+  document.getElementById('btnFaceUcs').classList.remove('active');
+  canvas.style.cursor = 'default';
+  document.getElementById('hint').textContent = HINTS[tool] || '';
+
+  document.querySelectorAll('[data-ucs]').forEach(b => b.classList.remove('active'));
+  toast('UCS dipindah ke face solid');
+}
+
+/* ============================ 17. HOVER HIGHLIGHT (Fillet 3D) ========== */
+const hoverGeo = new THREE.BufferGeometry();
+hoverGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(65 * 3), 3));
+const hoverLine = new THREE.Line(hoverGeo, new THREE.LineBasicMaterial({
+  color: 0xd97706, depthTest: false, transparent: true, opacity: 0.95
+}));
+hoverLine.renderOrder = 999;
+hoverLine.frustumCulled = false;
+hoverLine.visible = false;
+scene.add(hoverLine);
+
+function setHoverPoints(pts) {
+  const arr = hoverGeo.attributes.position.array;
+  for (let i = 0; i < pts.length && i < 65; i++) {
+    arr[i * 3]     = pts[i].x;
+    arr[i * 3 + 1] = pts[i].y;
+    arr[i * 3 + 2] = pts[i].z;
+  }
+  hoverGeo.attributes.position.needsUpdate = true;
+  hoverGeo.setDrawRange(0, Math.min(pts.length, 65));
+  hoverLine.visible = true;
+}
+
+function hoverRimPoints(s, obj, isTop) {
+  const R = s.radius;
+  const z = (isTop ? 1 : -1) * s.height / 2;
+  const pts = [];
+  const N = 64;
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, z)
+      .applyMatrix4(obj.matrixWorld));
+  }
+  return pts;
+}
+
+renderer.domElement.addEventListener('pointermove', event => {
+  if (tool !== 'fillet3d') { hoverLine.visible = false; return; }
+
+  setRayFromEvent(event);
+  const hits = raycaster.intersectObjects(shapeGroup.children, true);
+  if (!hits.length) { hoverLine.visible = false; return; }
+
+  let o = hits[0].object;
+  while (o.parent && o.parent !== shapeGroup) o = o.parent;
+  const s = shapes.find(x => x.id === o.userData.id);
+  if (!s || !['box', 'cylinder', 'cone'].includes(s.kind)) {
+    hoverLine.visible = false; return;
+  }
+
+  o.updateWorldMatrix(true, false);
+
+  if (s.kind === 'box') {
+    const lp = o.worldToLocal(hits[0].point.clone());
+    const [sx, sy, sz] = s.size;
+    const e = nearestEdgeIndex(lp, sx / 2, sy / 2, sz / 2);
+    const { a, b } = edgeSegment(e, sx / 2, sy / 2, sz / 2);
+    a.applyMatrix4(o.matrixWorld);
+    b.applyMatrix4(o.matrixWorld);
+    setHoverPoints([a, b]);
+  } else {
+    const lp = o.worldToLocal(hits[0].point.clone());
+    const isTop = s.kind === 'cylinder' ? lp.z > 0 : false;
+    setHoverPoints(hoverRimPoints(s, o, isTop));
+  }
+});
+
+/* ============================ 18. POINTER (PC & SENTUH TERPADU) ======== */
+let subtractMode = false;
+
+function onPointerDown(event) {
+  if (event.pointerType === 'touch') return;
+  if (event.button !== 0) return;
+  if (navMode) return;
+  if (tcontrols.dragging || tcontrols.axis !== null) return;
+  if (activePointers.size >= 2) return;
+  processAction(event);
+}
+
+function processAction(event) {
+  if (ucsPointMode)  { handleUcsClick(event); return; }
+  if (faceUcsMode)   { handleFaceUcsClick(event); return; }
+
+  if (subtractMode) {
+    setRayFromEvent(event);
+    const hits = raycaster.intersectObjects(shapeGroup.children, true);
+    for (const hit of hits) {
+      let o = hit.object;
+      while (o.parent && o.parent !== shapeGroup) o = o.parent;
+      const id = o.userData.id;
+      if (id === selectedId) continue;
+      const s = shapes.find(x => x.id === id);
+      if (s && ['box', 'sphere', 'cylinder', 'cone', 'extrude', 'csg', 'mesh'].includes(s.kind)) {
+        performSubtract(id);
+        return;
+      }
+    }
+    toast('Tidak ada solid pemotong yang terdeteksi');
+    return;
+  }
+
+  if (tool === 'trim')     { trimAt(event); return; }
+  if (tool === 'fillet')   { fillet2DAt(event); return; }
+  if (tool === 'fillet3d') { fillet3DAt(event); return; }
+  if (tool === 'select')   { selectAt(event); return; }
+
+  const p = groundPoint(event);
+  if (!p) return;
+
+  switch (tool) {
+    case 'line': {
+      if (!pending.length) pending.push(p);
+      else {
+        const a = pending[0];
+        if (a.distanceTo(p) > 0.001) {
+          pushHistory();
+          addShape({ kind: 'line', points: [[a.x, a.y, a.z], [p.x, p.y, p.z]] });
+        }
+        pending.length = 0;
+        clearPreview();
+      }
+      break;
+    }
+    case 'polyline':
+      pending.push(p);
+      break;
+
+    case 'rect': {
+      if (!pending.length) pending.push(p);
+      else {
+        const a = pending[0];
+        const ua = worldToUcs(a), ub = worldToUcs(p);
+        if (Math.abs(ua.u - ub.u) > 0.001 && Math.abs(ua.v - ub.v) > 0.001) {
+          const u0 = Math.min(ua.u, ub.u), u1 = Math.max(ua.u, ub.u);
+          const v0 = Math.min(ua.v, ub.v), v1 = Math.max(ua.v, ub.v);
+          const corners = [
+            ucsToWorld(u0, v0), ucsToWorld(u1, v0),
+            ucsToWorld(u1, v1), ucsToWorld(u0, v1)
+          ];
+          pushHistory();
+          addShape({ kind: 'rect', points: corners.map(c => [c.x, c.y, c.z]) });
+        }
+        pending.length = 0;
+        clearPreview();
+      }
+      break;
+    }
+    case 'circle': {
+      if (!pending.length) pending.push(p);
+      else {
+        const c = pending[0];
+        const cc = worldToUcs(c), pc = worldToUcs(p);
+        const r = Math.hypot(pc.u - cc.u, pc.v - cc.v);
+        if (r > 0.001) {
+          const N = 72;
+          const pts = [];
+          for (let i = 0; i <= N; i++) {
+            const th = (i / N) * Math.PI * 2;
+            pts.push(ucsToWorld(cc.u + Math.cos(th) * r, cc.v + Math.sin(th) * r));
+          }
+          pushHistory();
+          addShape({
+            kind: 'circle',
+            points: pts.map(pt => [pt.x, pt.y, pt.z]),
+            center: [c.x, c.y, c.z],
+            radius: r,
+            normal: [ucs.zAxis.x, ucs.zAxis.y, ucs.zAxis.z]
+          });
+        }
+        pending.length = 0;
+        clearPreview();
+      }
+      break;
+    }
+
+    case 'box': {
+      pushHistory();
+      const q = new THREE.Quaternion().setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(ucs.xAxis, ucs.yAxis, ucs.zAxis)
+      );
+      const pos = p.clone().addScaledVector(ucs.zAxis, 1);
+      const s = addShape({
+        kind: 'box', size: [2, 2, 2],
+        position: [pos.x, pos.y, pos.z],
+        quaternion: [q.x, q.y, q.z, q.w]
+      });
+      selectAndSwitch(s.id);
+      break;
+    }
+    case 'sphere': {
+      pushHistory();
+      const pos = p.clone().addScaledVector(ucs.zAxis, 1.2);
+      const s = addShape({ kind: 'sphere', radius: 1.2, position: [pos.x, pos.y, pos.z] });
+      selectAndSwitch(s.id);
+      break;
+    }
+    case 'cylinder': {
+      pushHistory();
+      const q = new THREE.Quaternion().setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(ucs.xAxis, ucs.yAxis, ucs.zAxis)
+      );
+      const pos = p.clone().addScaledVector(ucs.zAxis, 1.3);
+      const s = addShape({
+        kind: 'cylinder', radius: 1, height: 2.6,
+        position: [pos.x, pos.y, pos.z],
+        quaternion: [q.x, q.y, q.z, q.w]
+      });
+      selectAndSwitch(s.id);
+      break;
+    }
+    case 'cone': {
+      pushHistory();
+      const q = new THREE.Quaternion().setFromRotationMatrix(
+        new THREE.Matrix4().makeBasis(ucs.xAxis, ucs.yAxis, ucs.zAxis)
+      );
+      const pos = p.clone().addScaledVector(ucs.zAxis, 1.3);
+      const s = addShape({
+        kind: 'cone', radius: 1, height: 2.6,
+        position: [pos.x, pos.y, pos.z],
+        quaternion: [q.x, q.y, q.z, q.w]
+      });
+      selectAndSwitch(s.id);
+      break;
+    }
+  }
+}
+
+function selectAndSwitch(id) {
+  setTool('select');
+  selectedId = id;
+  syncSelection();
+}
+
+renderer.domElement.addEventListener('pointerdown', onPointerDown);
+
+renderer.domElement.addEventListener('pointermove', event => {
+  if (event.pointerType === 'touch') return;
+  if (navMode) { hideMarker(); return; }
+  const p = groundPoint(event);
+  positionMarker();
+  if (!p) return;
+
+  document.getElementById('coords').innerHTML =
+    `X ${p.x.toFixed(2)}&nbsp;&nbsp;Y ${p.y.toFixed(2)}&nbsp;&nbsp;Z ${p.z.toFixed(2)}`;
+
+  if (pending.length && tool !== 'select') buildPreview(p);
+});
+
+renderer.domElement.addEventListener('pointerleave', () => { hideMarker(); hoverLine.visible = false; });
+
+renderer.domElement.addEventListener('dblclick', () => {
+  if (tool === 'polyline') finishPolyline();
+});
+
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ============================ 18b. SENTUH (HP & Tablet) ================ */
+const TOUCH_OFFSET = 58;
+const aimEl = document.getElementById('aim');
+let tp = null;
+let orbitMode = false;
+
+const POINT_TOOLS = new Set(['line', 'polyline', 'rect', 'circle', 'box', 'sphere', 'cylinder', 'cone']);
+const needsAim = () => !!ucsPointMode ||
+  (!faceUcsMode && !subtractMode && POINT_TOOLS.has(tool));
+
+function hideAim() { aimEl.style.display = 'none'; touchAiming = false; }
+function touchCancel() { tp = null; hideAim(); hideMarker(); }
+
+function aimEvent() { return { clientX: tp.x, clientY: Math.max(0, tp.y - TOUCH_OFFSET) }; }
+
+function updateAim() {
+  if (!tp || !tp.aim) return;
+  const ev = aimEvent();
+  aimEl.style.display = 'block';
+  aimEl.style.left = ev.clientX + 'px';
+  aimEl.style.top  = ev.clientY + 'px';
+  touchAiming = true;
+  const p = groundPoint(ev);
+  positionMarker();
+  if (!p) return;
+  document.getElementById('coords').innerHTML =
+    `X ${p.x.toFixed(2)}&nbsp;&nbsp;Y ${p.y.toFixed(2)}&nbsp;&nbsp;Z ${p.z.toFixed(2)}`;
+  if (pending.length && tool !== 'select' && !ucsPointMode) buildPreview(p);
+}
+
+/* Penanganan sentuh unified agar tidak bentrok dengan TransformControls & OrbitControls */
+renderer.domElement.addEventListener('pointerdown', e => {
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size >= 2) {
+    gestureTainted = true;
+    const p = [...activePointers.values()];
+    pinchPrevDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    touchCancel();
+    return;
+  }
+
+  if (e.pointerType !== 'touch') return;
+  closeSheet();
+
+  /* Jika TransformControls (gizmo Move/Rotate/Scale) sedang aktif di-hover/drag, biarkan TransformControls menanganinya */
+  if (tcontrols.dragging || tcontrols.axis !== null) {
+    tp = null;
+    return;
+  }
+
+  if (orbitMode || navMode) return;
+
+  tp = {
+    id: e.pointerId,
+    sx: e.clientX,
+    sy: e.clientY,
+    x: e.clientX,
+    y: e.clientY,
+    moved: false,
+    aim: needsAim()
+  };
+  if (tp.aim) updateAim();
+});
+
+renderer.domElement.addEventListener('pointermove', e => {
+  if (!activePointers.has(e.pointerId)) return;
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (activePointers.size === 2) {
+    const p = [...activePointers.values()];
+    const dist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+    if (dist > 2 && pinchPrevDist > 2) {
+      const ratio = pinchPrevDist / dist;
+      pendingZoom = THREE.MathUtils.clamp(pendingZoom * ratio, ZOOM_PENDING_MIN, ZOOM_PENDING_MAX);
+    }
+    pinchPrevDist = dist;
+    return;
+  }
+
+  if (e.pointerType !== 'touch' || !tp || e.pointerId !== tp.id) return;
+  if (tcontrols.dragging) { touchCancel(); return; }
+
+  tp.x = e.clientX;
+  tp.y = e.clientY;
+  if (Math.hypot(tp.x - tp.sx, tp.y - tp.sy) > 10) tp.moved = true;
+  if (tp.aim) updateAim();
+});
+
+function handlePointerEnd(e) {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) pinchPrevDist = 0;
+
+  if (e.pointerType !== 'touch') return;
+
+  const t = tp;
+  const tainted = gestureTainted;
+  if (activePointers.size === 0) gestureTainted = false;
+
+  if (!t || e.pointerId !== t.id) return;
+  tp = null;
+
+  if (tainted || orbitMode || navMode || tcontrols.dragging) {
+    hideAim();
+    hideMarker();
+    return;
+  }
+
+  const prevTh = raycaster.params.Line2.threshold;
+  raycaster.params.Line2.threshold = 20;
+  touchAiming = true;
+  try {
+    if (t.aim) {
+      t.x = e.clientX; t.y = e.clientY;
+      processAction({ clientX: t.x, clientY: Math.max(0, t.y - TOUCH_OFFSET) });
+    } else if (!t.moved) {
+      processAction({ clientX: t.x, clientY: t.y });
+    }
+  } finally {
+    raycaster.params.Line2.threshold = prevTh;
+    hideAim();
+    hideMarker();
+  }
+}
+
+renderer.domElement.addEventListener('pointerup', handlePointerEnd);
+renderer.domElement.addEventListener('pointercancel', e => {
+  activePointers.delete(e.pointerId);
+  if (activePointers.size < 2) pinchPrevDist = 0;
+  if (activePointers.size === 0) gestureTainted = false;
+  if (e.pointerType === 'touch') touchCancel();
+});
+
+/* ============================ 18c. SELEKSI KOTAK (Window / Crossing) =================== */
+const selBoxEl = document.getElementById('selBox');
+let boxSel = null;
+
+function cancelBoxSel() { boxSel = null; selBoxEl.style.display = 'none'; }
+
+canvas.addEventListener('pointerdown', e => {
+  if (!(tool === 'select' && !navMode && !ucsPointMode && !faceUcsMode && !subtractMode)) return;
+  const touch = e.pointerType === 'touch';
+  if (!touch && e.button !== 0) return;
+  if (activePointers.size >= 2) { cancelBoxSel(); return; }
+  if (tcontrols.dragging || tcontrols.axis !== null) return;
+
+  const prev = raycaster.params.Line2.threshold;
+  if (touch) raycaster.params.Line2.threshold = 20;
+  let hit;
+  try { hit = pickShapeId(e); } finally { raycaster.params.Line2.threshold = prev; }
+  if (hit) return;                       // klik di objek: ditangani seleksi biasa
+
+  boxSel = {
+    id: e.pointerId, sx: e.clientX, sy: e.clientY, x: e.clientX, y: e.clientY,
+    active: false, touch,
+    additive: !!(e.shiftKey || e.ctrlKey || e.metaKey) || multiSelectMode
+  };
+});
+
+window.addEventListener('pointermove', e => {
+  if (!boxSel || e.pointerId !== boxSel.id) return;
+  if (activePointers.size >= 2) { cancelBoxSel(); return; }
+  boxSel.x = e.clientX; boxSel.y = e.clientY;
+  const dx = boxSel.x - boxSel.sx, dy = boxSel.y - boxSel.sy;
+  if (!boxSel.active && Math.hypot(dx, dy) > (boxSel.touch ? 10 : 5)) boxSel.active = true;
+  if (!boxSel.active) return;
+  Object.assign(selBoxEl.style, {
+    display: 'block',
+    left: Math.min(boxSel.sx, boxSel.x) + 'px',
+    top: Math.min(boxSel.sy, boxSel.y) + 'px',
+    width: Math.abs(dx) + 'px',
+    height: Math.abs(dy) + 'px'
+  });
+  selBoxEl.classList.toggle('cross', dx < 0);   // kanan→kiri = Crossing
+});
+
+window.addEventListener('pointerup', e => {
+  if (!boxSel || e.pointerId !== boxSel.id) return;
+  const b = boxSel;
+  cancelBoxSel();
+  if (!b.active) return;
+  applyBoxSelect(
+    { x0: Math.min(b.sx, b.x), x1: Math.max(b.sx, b.x), y0: Math.min(b.sy, b.y), y1: Math.max(b.sy, b.y) },
+    b.x < b.sx, b.additive
+  );
+});
+window.addEventListener('pointercancel', e => { if (boxSel && e.pointerId === boxSel.id) cancelBoxSel(); });
+
+function segHitsRect(a, b, r) {                // Liang–Barsky
+  let t0 = 0, t1 = 1;
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const P = [-dx, dx, -dy, dy];
+  const Q = [a.x - r.x0, r.x1 - a.x, a.y - r.y0, r.y1 - a.y];
+  for (let i = 0; i < 4; i++) {
+    if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+    const t = Q[i] / P[i];
+    if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+    else          { if (t < t0) return false; if (t < t1) t1 = t; }
+  }
+  return true;
+}
+
+function shapeInRect(sh, obj, r, crossing) {
+  const cr = canvas.getBoundingClientRect();
+  const toScr = v => {
+    const q = v.clone().project(activeCamera);
+    return { x: cr.left + (q.x + 1) / 2 * cr.width, y: cr.top + (1 - q.y) / 2 * cr.height, ok: q.z > -1 && q.z < 1 };
+  };
+  const inside = q => q.x >= r.x0 && q.x <= r.x1 && q.y >= r.y0 && q.y <= r.y1;
+
+  if (['line', 'polyline', 'rect', 'circle'].includes(sh.kind)) {
+    const pts = worldPointsOf(sh).map(toScr);
+    if (!crossing) return pts.every(q => q.ok && inside(q));
+    if (pts.some(q => q.ok && inside(q))) return true;
+    for (let i = 0; i < pts.length - 1; i++) {
+      if (pts[i].ok && pts[i + 1].ok && segHitsRect(pts[i], pts[i + 1], r)) return true;
+    }
+    return false;
+  }
+
+  // solid / region: pakai kotak batas 3D yang diproyeksikan
+  obj.updateWorldMatrix(true, true);
+  const bb = new THREE.Box3().setFromObject(obj);
+  if (bb.isEmpty()) return false;
+  const corners = [];
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z])
+    corners.push(toScr(new THREE.Vector3(x, y, z)));
+  const vis = corners.filter(q => q.ok);
+  if (!vis.length || (!crossing && vis.length < corners.length)) return false;
+  const x0 = Math.min(...vis.map(q => q.x)), x1 = Math.max(...vis.map(q => q.x));
+  const y0 = Math.min(...vis.map(q => q.y)), y1 = Math.max(...vis.map(q => q.y));
+  if (!crossing) return x0 >= r.x0 && x1 <= r.x1 && y0 >= r.y0 && y1 <= r.y1;
+  return x1 >= r.x0 && x0 <= r.x1 && y1 >= r.y0 && y0 <= r.y1;
+}
+
+function applyBoxSelect(r, crossing, additive) {
+  const ids = [];
+  for (const obj of shapeGroup.children) {
+    const sh = shapes.find(x => x.id === obj.userData.id);
+    if (sh && shapeInRect(sh, obj, r, crossing)) ids.push(sh.id);
+  }
+  setSelection(additive ? [...selList(), ...ids] : ids);
+  if (ids.length) toast(ids.length + ' objek terpilih (' + (crossing ? 'Crossing' : 'Window') + ')');
+}
+
+function selectAll() {
+  if (tool !== 'select') setTool('select');
+  setSelection(shapes.map(x => x.id));
+  toast(shapes.length ? shapes.length + ' objek dipilih' : 'Belum ada objek');
+}
+
+document.getElementById('btnSelAll').addEventListener('click', selectAll);
+document.getElementById('btnMulti').addEventListener('click', e => {
+  multiSelectMode = !multiSelectMode;
+  e.currentTarget.classList.toggle('active', multiSelectMode);
+  toast(multiSelectMode ? 'Pilih Banyak: ketuk objek untuk tambah / kurangi' : 'Pilih Banyak nonaktif');
+});
+
+/* ============================ 18b. JOIN & REGION ======================= */
+const JOIN_TOL = 0.02;
+
+function worldPointsOf(s) {
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3().fromArray(s.position || [0, 0, 0]),
+    s.quaternion ? new THREE.Quaternion().fromArray(s.quaternion) : new THREE.Quaternion(),
+    s.scale ? new THREE.Vector3().fromArray(s.scale) : new THREE.Vector3(1, 1, 1)
+  );
+  const base = s.kind === 'region'
+    ? [...s.points, s.points[0]].map(p => new THREE.Vector3(p[0], p[1], p[2] || 0))
+    : shapeToPoints(s);
+  return base.map(p => p.applyMatrix4(m));
+}
+
+/* Rantai garis / polyline yang ujungnya bertemu, dimulai dari objek terpilih */
+function chainJoin(start, pool) {
+  const chain = worldPointsOf(start);
+  const used = [start.id];
+  const cand = (pool || shapes)
+    .filter(x => x.id !== start.id && (x.kind === 'line' || x.kind === 'polyline'))
+    .map(x => ({ id: x.id, pts: worldPointsOf(x) }));
+
+  let grew = true;
+  while (grew) {
+    grew = false;
+    if (chain.length > 2 && chain[0].distanceTo(chain[chain.length - 1]) < JOIN_TOL) break;
+    for (const c of cand) {
+      if (used.includes(c.id)) continue;
+      const a = c.pts[0], b = c.pts[c.pts.length - 1];
+      const head = chain[0], tail = chain[chain.length - 1];
+      if (tail.distanceTo(a) < JOIN_TOL)      chain.push(...c.pts.slice(1));
+      else if (tail.distanceTo(b) < JOIN_TOL) chain.push(...c.pts.slice(0, -1).reverse());
+      else if (head.distanceTo(b) < JOIN_TOL) chain.unshift(...c.pts.slice(0, -1));
+      else if (head.distanceTo(a) < JOIN_TOL) chain.unshift(...c.pts.slice(1).reverse());
+      else continue;
+      used.push(c.id);
+      grew = true;
+      break;
+    }
+  }
+  const closed = chain.length > 2 && chain[0].distanceTo(chain[chain.length - 1]) < JOIN_TOL;
+  if (closed) chain[chain.length - 1] = chain[0].clone();
+  return { pts: chain, used, closed };
+}
+
+/* Banyak objek terpilih → hanya yang terpilih yang digabung. Satu objek → cari otomatis di seluruh gambar. */
+function joinSelected() {
+  const sel = selShapes();
+  if (!sel.length) return toast('Pilih garis / polyline dulu, lalu klik Join');
+  const lines = sel.filter(x => x.kind === 'line' || x.kind === 'polyline');
+  if (!lines.length) return toast('Join hanya untuk garis & polyline');
+
+  const pool = lines.length >= 2 ? lines : null;
+  let remaining = lines.slice();
+  const results = [];
+  while (remaining.length) {
+    const s0 = remaining[0];
+    const r = chainJoin(s0, pool && remaining);
+    remaining = remaining.filter(x => !r.used.includes(x.id));
+    if (r.used.length >= 2) results.push({ r, color: s0.color });
+  }
+  if (!results.length) return toast('Tidak ada garis / polyline yang ujungnya bersambung');
+
+  pushHistory();
+  const usedAll = results.flatMap(x => x.r.used);
+  shapes = shapes.filter(x => !usedAll.includes(x.id));
+  const created = results.map(({ r, color }) =>
+    addShape({ kind: 'polyline', points: r.pts.map(p => [p.x, p.y, p.z]), color }));
+  setTool('select');
+  setSelection(created.map(c => c.id));
+  const closedN = results.filter(x => x.r.closed).length;
+  toast(usedAll.length + ' objek digabung jadi ' + created.length + ' polyline' +
+        (closedN ? ' · ' + closedN + ' tertutup' : ''));
+}
+
+/* Kontur → titik region (atau teks error) */
+function loopToRegionPts(pts) {
+  pts = pts.slice();
+  if (pts.length > 3 && pts[0].distanceTo(pts[pts.length - 1]) < JOIN_TOL) pts.pop();
+  if (pts.length < 3) return 'Kontur terlalu sedikit titik';
+  const n = new THREE.Vector3();
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    n.x += (a.y - b.y) * (a.z + b.z);
+    n.y += (a.z - b.z) * (a.x + b.x);
+    n.z += (a.x - b.x) * (a.y + b.y);
+  }
+  if (n.lengthSq() < 1e-10) return 'Kontur tidak membentuk luasan';
+  n.normalize();
+  if (pts.some(p => Math.abs(p.clone().sub(pts[0]).dot(n)) > 0.01)) return 'Kontur tidak sebidang';
+  return pts;
+}
+
+function regionFromSelected() {
+  const sel = selShapes();
+  if (!sel.length) return toast('Pilih persegi / lingkaran / kontur tertutup dulu');
+
+  const lines = sel.filter(x => x.kind === 'line' || x.kind === 'polyline');
+  const pool = lines.length >= 2 ? lines : null;
+  const jobs = [];
+  let errMsg = null, already = 0;
+
+  for (const sh of sel) {
+    if (sh.kind === 'region') already++;
+    else if (sh.kind === 'rect' || sh.kind === 'circle')
+      jobs.push({ used: [sh.id], pts: worldPointsOf(sh), color: sh.color });
+  }
+  let remaining = lines.slice();
+  while (remaining.length) {
+    const s0 = remaining[0];
+    const r = chainJoin(s0, pool && remaining);
+    remaining = remaining.filter(x => !r.used.includes(x.id));
+    if (r.closed) jobs.push({ used: r.used, pts: r.pts, color: s0.color });
+    else errMsg = 'Kontur belum tertutup — pastikan ujung-ujungnya bertemu';
+  }
+
+  const ready = [];
+  for (const j of jobs) {
+    const pts = loopToRegionPts(j.pts);
+    if (typeof pts === 'string') errMsg = pts; else ready.push({ ...j, pts });
+  }
+  if (!ready.length)
+    return toast(errMsg || (already ? 'Objek ini sudah berupa region' : 'Region hanya dari bentuk 2D tertutup'));
+
+  pushHistory();
+  const usedAll = ready.flatMap(j => j.used);
+  shapes = shapes.filter(x => !usedAll.includes(x.id));
+  const created = ready.map(j =>
+    addShape({ kind: 'region', points: j.pts.map(p => [p.x, p.y, p.z]), color: j.color }));
+  setTool('select');
+  setSelection(created.map(c => c.id));
+  toast(created.length + ' region dibuat' + (errMsg ? ' · sebagian dilewati' : ''));
+}
+
+document.getElementById('btnJoin').addEventListener('click', joinSelected);
+document.getElementById('btnRegion').addEventListener('click', regionFromSelected);
+
+/* ============================ 19. EKSTRUSI ============================= */
+function extrudeSelected() {
+  const raw = parseFloat(document.getElementById('extrudeH').value);
+  if (!(raw > 0)) return startDragExtrude();
+  return doExtrude(Math.max(0.1, raw), false);
+}
+
+function doExtrude(h, drag) {
+  const list = selShapes();
+  if (!list.length) return toast('Pilih bentuk 2D terlebih dahulu');
+  const ok = list.filter(x => ['rect', 'circle', 'polyline', 'region'].includes(x.kind));
+  if (!ok.length)
+    return toast('Hanya persegi / lingkaran / polyline / region yang bisa diekstrusi');
+
+  const q = new THREE.Quaternion().setFromRotationMatrix(
+    new THREE.Matrix4().makeBasis(ucs.xAxis, ucs.yAxis, ucs.zAxis)
+  );
+
+  pushHistory();
+  const created = [];
+  for (const s of ok) {
+    const off = s.position || [0, 0, 0];
+    const offV = new THREE.Vector3(off[0], off[1], off[2] || 0);
+    let pts2D = [];
+
+    if (s.kind === 'rect' || s.kind === 'polyline' || s.kind === 'region') {
+      pts2D = s.points.map(p => {
+        const wp = new THREE.Vector3(p[0], p[1], p[2] || 0).add(offV);
+        const uc = worldToUcs(wp);
+        return [uc.u, uc.v];
+      });
+    } else if (s.kind === 'circle') {
+      const N = 72;
+      const center = new THREE.Vector3(...s.center).add(offV);
+      const cc = worldToUcs(center);
+      for (let i = 0; i < N; i++) {
+        const th = (i / N) * Math.PI * 2;
+        pts2D.push([cc.u + Math.cos(th) * s.radius, cc.v + Math.sin(th) * s.radius]);
+      }
+    }
+
+    if (pts2D.length > 3) {                     // polyline tertutup: titik akhir = titik awal
+      const f = pts2D[0], l = pts2D[pts2D.length - 1];
+      if (Math.hypot(f[0] - l[0], f[1] - l[1]) < 1e-4) pts2D.pop();
+    }
+
+    shapes = shapes.filter(x => x.id !== s.id);
+    created.push(addShape({
+      kind: 'extrude',
+      points: pts2D,
+      height: h,
+      position: [ucs.origin.x, ucs.origin.y, ucs.origin.z],
+      quaternion: [q.x, q.y, q.z, q.w],
+      color: s.color
+    }));
+  }
+  if (drag) return created;
+  setTool('select');
+  setSelection(created.map(c => c.id));
+  toast(created.length > 1 ? created.length + ' objek diekstrusi setinggi ' + h : 'Ekstrusi setinggi ' + h);
+}
+
+/* ---- Ekstrusi tanpa angka: tarik tinggi dengan mouse / sentuh, klik untuk konfirmasi ---- */
+let dragExt = null;
+function startDragExtrude() {
+  if (dragExt) return;
+  const list = selShapes().filter(x => ['rect', 'circle', 'polyline', 'region'].includes(x.kind));
+  if (!list.length) return toast('Pilih bentuk 2D dulu (persegi / lingkaran / polyline / region)');
+  // titik jangkar: pusat bentuk pertama, supaya tinggi dihitung sepanjang sumbu Z UCS
+  const f = list[0], off = f.position || [0, 0, 0];
+  const pts = f.kind === 'circle' ? [f.center] : f.points;
+  const a = new THREE.Vector3();
+  for (const p of pts) a.add(new THREE.Vector3(p[0] + off[0], p[1] + off[1], (p[2] || 0) + off[2]));
+  a.multiplyScalar(1 / pts.length);
+  pushHistory();
+  const created = doExtrude(0.1, true);
+  dragExt = { ids: created.map(c => c.id), anchor: a, h: 0.1, raf: 0 };
+  setSelection([]);
+  hideMarker();
+  closeSheet();                                   // tutup panel supaya objek terlihat
+  if (IS_COARSE) document.getElementById('extBar').style.display = 'flex';
+  document.getElementById('hint').textContent = 'Gerakkan mouse untuk menentukan tinggi · klik = konfirmasi · Esc = batal';
+  toast('Tarik tinggi lalu klik');
+}
+
+function dragExtHeight(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  const n = ucs.zAxis, A = dragExt.anchor;
+  const px = ev.clientX - rect.left, py = ev.clientY - rect.top;
+  // 1) snap ke titik objek lain (jarak layar), tinggi = proyeksi ke sumbu Z UCS
+  activeSnap = null;
+  if (osnapEnabled) {
+    const tolPx = touchAiming ? 26 : SNAP_PX;
+    const v = new THREE.Vector3();
+    let best = null, bs = Infinity;
+    for (const c of snapCache) {
+      if (dragExt.ids.includes(c.sid)) continue;
+      v.copy(c.pos).project(activeCamera);
+      if (v.z > 1 || v.z < -1) continue;
+      const d = Math.hypot((v.x * .5 + .5) * rect.width - px, (-v.y * .5 + .5) * rect.height - py);
+      if (d > tolPx) continue;
+      const sc = d + tolPx * (SNAP_PRIO[c.type] ?? 0.5);
+      if (sc < bs) { bs = sc; best = c; }
+    }
+    if (best) {
+      activeSnap = { pos: best.pos.clone(), type: best.type };
+      return best.pos.clone().sub(A).dot(n);
+    }
+  }
+  // 2) tinggi mengikuti gerakan kursor di layar sepanjang arah sumbu Z (stabil di semua sudut pandang)
+  const toScr = P => { const q = P.clone().project(activeCamera);
+    return new THREE.Vector2((q.x * .5 + .5) * rect.width, (-q.y * .5 + .5) * rect.height); };
+  const s0 = toScr(A), s1 = toScr(A.clone().add(n));          // 1 unit tinggi di layar
+  const axis = s1.clone().sub(s0), len = axis.length();
+  let h;
+  if (len > 6) {
+    h = new THREE.Vector2(px, py).sub(s0).dot(axis) / (len * len);
+  } else {
+    // tampak atas/bawah: sumbu hampir tegak lurus layar -> pakai gerak mouse naik/turun
+    h = (s0.y - py) * pixelsToWorld(1, A);
+  }
+  if (snapEnabled) h = Math.round(h / SNAP) * SNAP;
+  return h;
+}
+
+function dragExtMove(ev) {
+  if (!dragExt) return;
+  const h = dragExtHeight(ev);
+  positionMarker();
+  if (h == null) return;
+  dragExt.h = Math.max(0.1, h);
+  if (dragExt.raf) return;
+  dragExt.raf = requestAnimationFrame(() => {
+    if (!dragExt) return;
+    dragExt.raf = 0;
+    for (const id of dragExt.ids) { const sh = shapes.find(x => x.id === id); if (sh) sh.height = dragExt.h; }
+    rebuild();
+    document.getElementById('coords').innerHTML = 'Tinggi ' + dragExt.h.toFixed(2);
+    document.getElementById('extH').textContent = 'Tinggi ' + dragExt.h.toFixed(2);
+  });
+}
+
+function dragExtFinish(commit) {
+  if (!dragExt) return;
+  const d = dragExt; dragExt = null;
+  document.getElementById('extBar').style.display = 'none';
+  if (d.raf) cancelAnimationFrame(d.raf);
+  hideMarker();
+  if (commit) {
+    for (const id of d.ids) { const sh = shapes.find(x => x.id === id); if (sh) sh.height = d.h; }
+    setTool('select');
+    rebuild();
+    setSelection(d.ids);
+    toast('Ekstrusi setinggi ' + d.h.toFixed(2));
+  } else {
+    shapes = JSON.parse(undoStack.pop());
+    selectedId = null;
+    setTool('select');
+    rebuild();
+    toast('Ekstrusi dibatalkan');
+  }
+}
+
+const extEv = e => e.pointerType === 'touch'
+  ? { clientX: e.clientX, clientY: Math.max(0, e.clientY - TOUCH_OFFSET) }   // geser ke atas jari
+  : e;
+window.addEventListener('pointermove', e => { if (dragExt) dragExtMove(extEv(e)); });
+document.getElementById('extOk').addEventListener('click', () => dragExtFinish(true));
+document.getElementById('extNo').addEventListener('click', () => dragExtFinish(false));
+window.addEventListener('pointerdown', e => {
+  if (!dragExt || e.target !== renderer.domElement) return;
+  e.stopPropagation(); e.preventDefault();
+  if (e.pointerType === 'touch') { touchAiming = true; dragExtMove(extEv(e)); return; }
+  if (e.button !== 0) return;
+  dragExtMove(e);
+  dragExtFinish(true);
+}, true);
+window.addEventListener('pointerup', e => {
+  if (dragExt && e.pointerType === 'touch') touchAiming = false;   // konfirmasi lewat tombol ✓
+}, true);
+window.addEventListener('keydown', e => {
+  if (dragExt && e.key === 'Escape') { e.stopPropagation(); dragExtFinish(false); }
+}, true);
+
+/* ============================ 20. SUBTRACT (CSG) ====================== */
+function enterSubtractMode() {
+  if (!CSG) return toast('Modul boolean belum siap — tunggu sebentar');
+  if (selectedId && selList().length > 1) setSelection([selectedId]);   // target = objek utama
+  const target = shapes.find(s => s.id === selectedId);
+  if (!target || !['box', 'sphere', 'cylinder', 'cone', 'extrude', 'csg', 'mesh'].includes(target.kind)) {
+    return toast('Pilih solid target dulu (kubus/bola/silinder/kerucut/extrude/import)');
+  }
+  subtractMode = true;
+  canvas.style.cursor = 'crosshair';
+  document.getElementById('hint').textContent = 'Klik solid pemotong untuk dikurangkan dari target';
+  toast('Klik solid pemotong');
+}
+
+function cancelSubtract() {
+  subtractMode = false;
+  canvas.style.cursor = tool === 'select' ? 'default' : 'crosshair';
+  document.getElementById('hint').textContent = HINTS[tool] || '';
+}
+
+function performSubtract(cutterId) {
+  const { Brush, Evaluator, SUBTRACTION } = CSG;
+
+  const targetObj = shapeGroup.children.find(o => o.userData.id === selectedId);
+  const cutterObj = shapeGroup.children.find(o => o.userData.id === cutterId);
+  if (!targetObj || !cutterObj) { cancelSubtract(); return; }
+
+  try {
+    const targetGeo = targetObj.geometry.clone().applyMatrix4(targetObj.matrixWorld);
+    const cutterGeo = cutterObj.geometry.clone().applyMatrix4(cutterObj.matrixWorld);
+
+    targetGeo.computeVertexNormals();
+    cutterGeo.computeVertexNormals();
+
+    const brushT = new Brush(targetGeo);
+    const brushC = new Brush(cutterGeo);
+    brushT.updateMatrixWorld();
+    brushC.updateMatrixWorld();
+
+    const evaluator = new Evaluator();
+    evaluator.attributes = ['position', 'normal'];
+    evaluator.useGroups = false;
+
+    const result = evaluator.evaluate(brushT, brushC, SUBTRACTION);
+    const geo = result.geometry;
+
+    const positions = Array.from(geo.attributes.position.array);
+    const normals = geo.attributes.normal ? Array.from(geo.attributes.normal.array) : [];
+    const indices = geo.index ? Array.from(geo.index.array) : null;
+
+    if (positions.length === 0) {
+      toast('Hasil boolean kosong');
+      cancelSubtract();
+      return;
+    }
+
+    const color = targetObj.material.color.getHex();
+
+    pushHistory();
+    shapes = shapes.filter(s => s.id !== selectedId && s.id !== cutterId);
+    const csg = addShape({
+      kind: 'csg',
+      data: { positions, normals, indices },
+      color,
+      position: [0, 0, 0]
+    });
+    selectedId = csg.id;
+    rebuild();
+    syncSelection();
+    toast('Subtraksi selesai');
+  } catch (e) {
+    console.error(e);
+    toast('Gagal boolean: ' + e.message);
+  }
+  cancelSubtract();
+}
+
+/* ============================ 21. TRIM ================================ */
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+function distSeg2D(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const apx = p.x - a.x, apy = p.y - a.y;
+  const len2 = abx * abx + aby * aby;
+  let t = len2 > 0 ? (apx * abx + apy * aby) / len2 : 0;
+  t = clamp01(t);
+  return Math.hypot(p.x - (a.x + abx * t), p.y - (a.y + aby * t));
+}
+
+function paramOnSeg2D(p, a, b) {
+  const abx = b.x - a.x, aby = b.y - a.y;
+  const apx = p.x - a.x, apy = p.y - a.y;
+  const len2 = abx * abx + aby * aby;
+  return len2 > 0 ? (apx * abx + apy * aby) / len2 : 0;
+}
+
+function segSegIntersect2D(a1, b1, a2, b2) {
+  const d1x = b1.x - a1.x, d1y = b1.y - a1.y;
+  const d2x = b2.x - a2.x, d2y = b2.y - a2.y;
+  const denom = d1x * d2y - d1y * d2x;
+  if (Math.abs(denom) < 1e-9) return null;
+  const t = ((a2.x - a1.x) * d2y - (a2.y - a1.y) * d2x) / denom;
+  const u = ((a2.x - a1.x) * d1y - (a2.y - a1.y) * d1x) / denom;
+  if (t < 0 || t > 1 || u < 0 || u > 1) return null;
+  return { x: a1.x + d1x * t, y: a1.y + d1y * t };
+}
+
+/* Posisi titik pada jalur: parameter = indeks segmen + fraksi (0..N) */
+function pathPointAt(c, param) {
+  const N = c.n;
+  let pp = param;
+  if (c.closed) pp = ((pp % N) + N) % N;
+  const i = Math.min(Math.floor(pp + 1e-9), N - 1);
+  const t = Math.min(1, Math.max(0, pp - i));
+  return c.pts[i].clone().lerp(c.pts[i + 1], t);
+}
+function subPath(c, a, b) {
+  const out = [pathPointAt(c, a)];
+  for (let k = Math.floor(a) + 1; k < b - 1e-6; k++) out.push(c.pts[((k % c.n) + c.n) % c.n].clone());
+  out.push(pathPointAt(c, b));
+  return out;
+}
+
+/* Bagian jalur mana yang DIPERTAHANKAN setelah klik di uClick (murni hitungan, tanpa THREE) */
+function trimRanges(N, closed, ints, uClick) {
+  const EPS = 1e-3;
+  const dedupe = arr => { const o = []; for (const v of arr) if (!o.length || v - o[o.length - 1] > EPS) o.push(v); return o; };
+  const sorted = ints.slice().sort((x, y) => x - y);
+
+  if (!closed) {
+    const inner = dedupe(sorted.filter(v => v > EPS && v < N - EPS));
+    if (!inner.length) return { error: 'Tidak ada garis pemotong yang memotong objek ini' };
+    const bounds = [0, ...inner, N];
+    for (let k = 0; k < bounds.length - 1; k++) {
+      if (uClick >= bounds[k] - 1e-9 && uClick <= bounds[k + 1] + 1e-9) {
+        const lo = bounds[k], hi = bounds[k + 1], keep = [];
+        if (lo > EPS) keep.push([0, lo]);
+        if (hi < N - EPS) keep.push([hi, N]);
+        return { keep };
+      }
+    }
+    return { error: 'Klik tepat pada objek' };
+  }
+
+  const L = dedupe(sorted.map(v => (v >= N - EPS ? 0 : v)).sort((x, y) => x - y));
+  if (L.length < 2) return { error: 'Bentuk tertutup butuh minimal 2 titik potong' };
+  for (let k = 0; k < L.length; k++) {
+    const a = L[k], last = k === L.length - 1;
+    const b = last ? L[0] + N : L[k + 1];
+    const uc = (last && uClick < L[0]) ? uClick + N : uClick;
+    if (uc >= a && uc <= b) return { keep: [[b, a + N]] };
+  }
+  return { error: 'Klik tepat pada objek' };
+}
+
+/* Trim ala AutoCAD: garis, polyline, persegi, lingkaran — dipotong di titik potong terdekat
+   sepanjang SELURUH jalur objek (bukan cuma segmen yang diklik). Tepi pemotong: semua garis,
+   polyline, persegi, lingkaran, dan region. */
+function trimAt(event) {
+  const pWorld = groundPoint(event, true);
+  if (!pWorld) return;
+
+  const TRIMMABLE = ['line', 'polyline', 'rect', 'circle'];
+  const curves = [];
+  shapes.forEach(sh => {
+    if (TRIMMABLE.includes(sh.kind)) {
+      curves.push({ shape: sh, pts: worldPointsOf(sh), closed: sh.kind === 'rect' || sh.kind === 'circle', trim: true });
+    } else if (sh.kind === 'region') {
+      curves.push({ shape: sh, pts: worldPointsOf(sh), closed: true, trim: false });
+    }
+  });
+
+  const segs = [];
+  curves.forEach(c => {
+    c.n = c.pts.length - 1;
+    c.pts2 = c.pts.map(p => { const q = worldToUcs(p); return { x: q.u, y: q.v }; });
+    for (let i = 0; i < c.n; i++) segs.push({ c, i, a: c.pts2[i], b: c.pts2[i + 1] });
+  });
+
+  const pw = worldToUcs(pWorld);
+  const p2 = { x: pw.u, y: pw.v };
+
+  let best = null, bestDist = Infinity;
+  for (const sg of segs) {
+    if (!sg.c.trim) continue;
+    const d = distSeg2D(p2, sg.a, sg.b);
+    if (d < bestDist) { bestDist = d; best = sg; }
+  }
+  if (!best) return;
+  if (bestDist > pixelsToWorld(touchAiming ? 26 : 12, pWorld)) return toast('Klik lebih dekat ke garis');
+
+  const c = best.c, N = c.n, shape = c.shape;
+  const uClick = best.i + clamp01(paramOnSeg2D(p2, best.a, best.b));
+
+  // semua titik potong sepanjang seluruh jalur
+  const ints = [];
+  for (let i = 0; i < N; i++) {
+    const a = c.pts2[i], b = c.pts2[i + 1];
+    for (const o of segs) {
+      if (o.c === c) {
+        const d = Math.abs(o.i - i);
+        if (d === 0 || d === 1 || (c.closed && d === N - 1)) continue;   // segmen sendiri / bersebelahan
+      }
+      const hit = segSegIntersect2D(a, b, o.a, o.b);
+      if (hit) ints.push(i + clamp01(paramOnSeg2D(hit, a, b)));
+    }
+  }
+
+  const res = trimRanges(N, c.closed, ints, uClick);
+  if (res.error) return toast(res.error);
+
+  pushHistory();
+  shapes = shapes.filter(x => x.id !== shape.id);
+
+  for (const [ra, rb] of res.keep) {
+    const raw = subPath(c, ra, rb);
+    const clean = [raw[0]];
+    for (let i = 1; i < raw.length; i++) {
+      if (raw[i].distanceTo(clean[clean.length - 1]) > 0.001) clean.push(raw[i]);
+    }
+    if (clean.length < 2) continue;
+    addShape({
+      kind: 'polyline',
+      points: clean.map(pt => [pt.x, pt.y, pt.z]),
+      color: shape.color,
+      position: [0, 0, 0]
     });
   }
-  window.addEventListener('pointermove', function(e){ lastMove = Date.now(); aim(e.clientX, e.clientY); });
-  window.addEventListener('pointerdown', function(e){ lastMove = Date.now(); aim(e.clientX, e.clientY); });
 
-  /* kalau didiamkan, pupil melirik sendiri */
-  var spots = [[0,0],[-5,-3],[6,-2],[-5,4],[5,5],[0,-5],[0,4]];
-  (function idle(){
-    if(leaving) return;
-    if(Date.now() - lastMove > 2500){
-      var s = spots[Math.floor(Math.random()*spots.length)];
-      pupils.forEach(function(p){ p.el.style.transform = 'translate('+s[0]+'px,'+s[1]+'px)'; });
+  rebuild();
+  toast('Trim berhasil');
+}
+
+/* ============================ 22. FILLET 2D =========================== */
+function filletCorner2D(prev2, curr2, next2, r) {
+  const u1x = prev2.u - curr2.u, u1y = prev2.v - curr2.v;
+  const u2x = next2.u - curr2.u, u2y = next2.v - curr2.v;
+  const l1 = Math.hypot(u1x, u1y), l2 = Math.hypot(u2x, u2y);
+  if (l1 < 1e-6 || l2 < 1e-6) return null;
+
+  const n1x = u1x / l1, n1y = u1y / l1;
+  const n2x = u2x / l2, n2y = u2y / l2;
+
+  const dot = Math.max(-1, Math.min(1, n1x * n2x + n1y * n2y));
+  const theta = Math.acos(dot);
+  if (theta < 0.15 || theta > Math.PI - 0.05) return null;
+
+  const tanHalf = Math.tan(theta / 2);
+  const sinHalf = Math.sin(theta / 2);
+  if (tanHalf < 1e-6 || sinHalf < 1e-6) return null;
+
+  const t = r / tanHalf;
+  if (t > l1 * 0.99 || t > l2 * 0.99) return null;
+
+  const T1 = { u: curr2.u + n1x * t, v: curr2.v + n1y * t };
+  const T2 = { u: curr2.u + n2x * t, v: curr2.v + n2y * t };
+
+  let bx = n1x + n2x, by = n1y + n2y;
+  const bl = Math.hypot(bx, by);
+  if (bl < 1e-6) return null;
+  bx /= bl; by /= bl;
+  const d = r / sinHalf;
+  const C = { u: curr2.u + bx * d, v: curr2.v + by * d };
+
+  const a1 = Math.atan2(T1.v - C.v, T1.u - C.u);
+  const cross = n1x * n2y - n1y * n2x;
+  const sweepMag = Math.PI - theta;
+  const sweep = -Math.sign(cross) * sweepMag;
+
+  const N = 24;
+  const arc = [];
+  for (let i = 0; i <= N; i++) {
+    const ang = a1 + sweep * (i / N);
+    arc.push({ u: C.u + Math.cos(ang) * r, v: C.v + Math.sin(ang) * r });
+  }
+  return arc;
+}
+
+function fillet2DAt(event) {
+  const pWorld = groundPoint(event, true);
+  if (!pWorld) return;
+  const pw = worldToUcs(pWorld);
+  const tol = pixelsToWorld(touchAiming ? 28 : 16, pWorld);
+
+  let best = null, bestDist = Infinity;
+
+  for (const s of shapes) {
+    if (s.kind !== 'rect' && s.kind !== 'polyline') continue;
+
+    const off = new THREE.Vector3(...(s.position || [0, 0, 0]));
+    const allPts = shapeToPoints(s).map(v => v.clone().add(off));
+
+    let corners, closed;
+    if (s.kind === 'rect') {
+      corners = allPts.slice(0, 4);
+      closed = true;
+    } else {
+      const n = allPts.length;
+      if (n < 3) continue;
+      closed = allPts[0].distanceTo(allPts[n - 1]) < 0.001;
+      corners = closed ? allPts.slice(0, n - 1) : allPts;
     }
-    setTimeout(idle, 800 + Math.random()*1000);
-  })();
 
-  /* colek kucing */
-  var words = ['meow!','nyaa~','mrrp?','uwu','purr purr…','lagi dong!','hehe'];
-  var happyTimer;
-  function bounce(){
-    squash.animate([
-      {transform:'scale(1,1)'},
-      {transform:'scale(1.12,.84)',offset:.22},
-      {transform:'translateY(-36px) scale(.93,1.1)',offset:.55},
-      {transform:'translateY(0) scale(1.08,.9)',offset:.8},
-      {transform:'scale(1,1)'}
-    ], {duration:800, easing:'cubic-bezier(.3,1.4,.5,1)'});
-  }
-  function hearts(n){
-    for(var i = 0; i < n; i++){
-      var h = document.createElement('div');
-      h.className = 'heart';
-      h.textContent = '♥';
-      h.style.left = (20 + Math.random()*55) + '%';
-      h.style.top = (4 + Math.random()*14) + '%';
-      h.style.setProperty('--dx', (Math.random()*80 - 40) + 'px');
-      h.style.setProperty('--r', (Math.random()*50 - 25) + 'deg');
-      h.style.animationDelay = (i*0.08) + 's';
-      cat.appendChild(h);
-      setTimeout(function(el){ el.remove(); }, 1500, h);
+    const cn = corners.length;
+    const startIdx = closed ? 0 : 1;
+    const endIdx   = closed ? cn - 1 : cn - 2;
+
+    for (let i = startIdx; i <= endIdx; i++) {
+      const curr = corners[i];
+      const cu = worldToUcs(curr);
+      const d = Math.hypot(cu.u - pw.u, cu.v - pw.v);
+      if (d > tol || d >= bestDist) continue;
+
+      const prev = corners[(i - 1 + cn) % cn];
+      const next = corners[(i + 1) % cn];
+      const pu = worldToUcs(prev), nu = worldToUcs(next);
+
+      const v1x = cu.u - pu.u, v1y = cu.v - pu.v;
+      const v2x = nu.u - cu.u, v2y = nu.v - cu.v;
+      const l1 = Math.hypot(v1x, v1y), l2 = Math.hypot(v2x, v2y);
+      if (l1 < 1e-6 || l2 < 1e-6) continue;
+      const dotv = (v1x * v2x + v1y * v2y) / (l1 * l2);
+      const defl = Math.acos(Math.max(-1, Math.min(1, dotv)));
+      if (defl < 0.15) continue;
+
+      bestDist = d;
+      best = { shape: s, index: i, corners, closed };
     }
   }
-  function poke(){
-    if(leaving) return;
-    taps++;
-    bounce();
-    cat.classList.add('happy');
-    clearTimeout(happyTimer);
-    happyTimer = setTimeout(function(){ cat.classList.remove('happy'); }, 1100);
-    bubble.textContent = words[Math.floor(Math.random()*words.length)];
-    bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
-    hearts(3);
-  }
-  cat.addEventListener('pointerdown', function(e){ e.stopPropagation(); poke(); });
-  cat.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); poke(); } });
 
-  /* loading */
-  var start = null;
-  function tick(t){
-    if(!start) start = t;
-    var k = Math.min((t - start) / DURATION, 1);
-    var pct = Math.round((1 - Math.pow(1 - k, 2.2)) * 100);
-    fill.style.width = pct + '%';
-    bar.setAttribute('aria-valuenow', pct);
-    for(var i = lines.length - 1; i >= 0; i--){
-      if(pct >= lines[i][0]){ if(msg.textContent !== lines[i][1]) msg.textContent = lines[i][1]; break; }
+  if (!best) return toast('Klik lebih dekat ke sudut polyline/persegi');
+
+  const r = Math.max(0.01, parseFloat(document.getElementById('filletR').value) || 0.5);
+  const s = best.shape;
+  const corners = best.corners;
+  const cn = corners.length;
+  const i = best.index;
+
+  const cu = worldToUcs(corners[i]);
+  const pu = worldToUcs(corners[(i - 1 + cn) % cn]);
+  const nu = worldToUcs(corners[(i + 1) % cn]);
+
+  const arc = filletCorner2D(pu, cu, nu, r);
+  if (!arc) return toast('Fillet gagal — radius terlalu besar / sudut tidak valid');
+
+  const newPts = [];
+  for (let k = 0; k < cn; k++) {
+    if (k === i) {
+      for (const ap of arc) newPts.push(ucsToWorld(ap.u, ap.v));
+    } else {
+      newPts.push(corners[k]);
     }
-    if(k < 1) requestAnimationFrame(tick); else finish();
   }
-  setTimeout(function(){ requestAnimationFrame(tick); }, 1800);
+  if (best.closed) newPts.push(newPts[0].clone());
 
-  function finish(){
-    if(leaving) return;
-    msg.textContent = 'Yeay, siap!';
-    stage.classList.add('done');
-    cat.classList.add('happy');
-    bounce();
-    hearts(4);
-    setTimeout(leave, 1000);
+  pushHistory();
+  shapes = shapes.filter(x => x.id !== s.id);
+  addShape({
+    kind: 'polyline',
+    points: newPts.map(p => [p.x, p.y, p.z]),
+    color: s.color,
+    position: [0, 0, 0]
+  });
+  toast('Fillet 2D r=' + r);
+}
+
+/* ============================ 23. FILLET 3D (pilih sisi) ============== */
+function fillet3DAt(event) {
+  setRayFromEvent(event);
+  const hits = raycaster.intersectObjects(shapeGroup.children, true);
+  if (!hits.length) return toast('Klik pada solid (kubus / silinder / kerucut)');
+
+  let o = hits[0].object;
+  while (o.parent && o.parent !== shapeGroup) o = o.parent;
+  const s = shapes.find(x => x.id === o.userData.id);
+  if (!s) return;
+  if (!['box', 'cylinder', 'cone'].includes(s.kind)) {
+    return toast('Fillet 3D hanya untuk Kubus / Silinder / Kerucut');
   }
-  function leave(){
-    if(leaving) return;
-    leaving = true;
-    var r = document.getElementById('eL').getBoundingClientRect();
-    var iris = document.getElementById('iris');
-    iris.style.setProperty('--x', (r.left + r.width/2) + 'px');
-    iris.style.setProperty('--y', (r.top + r.height/2) + 'px');
-    iris.classList.add('go');
-    setTimeout(function(){ window.location.href = TARGET; }, 1000);
+
+  const r = Math.max(0.01, parseFloat(document.getElementById('filletR').value) || 0.5);
+  o.updateWorldMatrix(true, false);
+  const localP = o.worldToLocal(hits[0].point.clone());
+
+  if (s.kind === 'box') {
+    if (!CSG) return toast('Modul boolean belum siap — tunggu sebentar');
+
+    const [sx, sy, sz] = s.size;
+    const e = nearestEdgeIndex(localP, sx / 2, sy / 2, sz / 2);
+
+    if (s.fillet) { s.fillet = 0; }
+
+    const list = Array.isArray(s.filletEdges) ? s.filletEdges.slice() : [];
+    const at = list.indexOf(e);
+    if (at >= 0) list.splice(at, 1); else list.push(e);
+
+    pushHistory();
+    s.filletEdges  = list;
+    s.filletRadius = r;
+
+    if (!list.length) {
+      s.geoCache = null;
+      toast('Fillet sisi dihapus');
+    } else {
+      const g = computeBoxFilletGeo(sx, sy, sz, list, r);
+      if (g) {
+        const positions = Array.from(g.attributes.position.array);
+        const normals   = g.attributes.normal
+          ? Array.from(g.attributes.normal.array) : null;
+        const indices   = g.index ? Array.from(g.index.array) : null;
+        s.geoCache = { positions, normals, indices };
+        g.dispose();
+        toast(`Fillet 3D: ${list.length} sisi · r=${r}`);
+      } else {
+        toast('Fillet gagal dihitung');
+      }
+    }
+    rebuild();
+    syncSelection();
+    return;
   }
+
+  if (s.kind === 'cylinder') {
+    pushHistory();
+    const isTop = localP.z > 0;
+    const rr = Math.min(r, s.radius * 0.49, s.height * 0.49);
+
+    if (isTop) {
+      s.filletTop = s.filletTop ? 0 : rr;
+      toast(s.filletTop ? 'Fillet rim ATAS' : 'Fillet rim atas dihapus');
+    } else {
+      s.filletBottom = s.filletBottom ? 0 : rr;
+      toast(s.filletBottom ? 'Fillet rim BAWAH' : 'Fillet rim bawah dihapus');
+    }
+    rebuild();
+    syncSelection();
+    return;
+  }
+
+  if (s.kind === 'cone') {
+    pushHistory();
+    const rr = Math.min(r, s.radius * 0.49, s.height * 0.49);
+    s.filletBottom = s.filletBottom ? 0 : rr;
+    toast(s.filletBottom ? 'Fillet alas kerucut' : 'Fillet alas dihapus');
+    rebuild();
+    syncSelection();
+  }
+}
+
+function fillet3DSelected() {
+  const list = selShapes();
+  if (!list.length) return toast('Pilih solid dulu (kubus / silinder / kerucut)');
+  const ok = list.filter(x => ['box', 'cylinder', 'cone'].includes(x.kind));
+  if (!ok.length) return toast('Fillet 3D hanya untuk Kubus / Silinder / Kerucut');
+  const r = Math.max(0.01, parseFloat(document.getElementById('filletR').value) || 0.5);
+
+  pushHistory();
+  let msg = '';
+  for (const s of ok) {
+    if (s.kind === 'box') {
+      s.filletEdges = [];
+      s.geoCache = null;
+      s.fillet = Math.min(r, s.size[0] * 0.49, s.size[1] * 0.49, s.size[2] * 0.49);
+      msg = 'Fillet 3D semua sisi r=' + s.fillet.toFixed(2);
+    } else if (s.kind === 'cylinder') {
+      const rr = Math.min(r, s.radius * 0.49, s.height * 0.49);
+      s.filletTop = rr; s.filletBottom = rr;
+      msg = 'Fillet 3D kedua rim r=' + rr.toFixed(2);
+    } else {
+      const rr = Math.min(r, s.radius * 0.49, s.height * 0.49);
+      s.filletBottom = rr;
+      msg = 'Fillet 3D alas r=' + rr.toFixed(2);
+    }
+  }
+  toast(ok.length > 1 ? 'Fillet 3D r=' + r + ' pada ' + ok.length + ' solid' : msg);
+
+  rebuild();
+  syncSelection();
+}
+
+/* ============================ 24. SAVE / LOAD .nara & IMPORT STL/FBX === */
+const NARA_APP = 'NaraCAD3D';
+const NARA_VER = 1;
+
+function saveNara() {
+  try {
+    const data = {
+      app: NARA_APP,
+      version: NARA_VER,
+      savedAt: new Date().toISOString(),
+      currentColor,
+      shapes,
+      ucs: {
+        origin: ucs.origin.toArray(),
+        xAxis:  ucs.xAxis.toArray(),
+        yAxis:  ucs.yAxis.toArray(),
+        zAxis:  ucs.zAxis.toArray()
+      },
+      camera: {
+        position: activeCamera.position.toArray(),
+        target:   controls.target.toArray(),
+        isOrtho
+      }
+    };
+
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url  = URL.createObjectURL(blob);
+
+    const stamp = new Date()
+      .toISOString()
+      .replace(/[:T]/g, '-')
+      .replace(/\..+/, '');
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `naracad-${stamp}.nara`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    toast('Disimpan: naracad-' + stamp + '.nara');
+  } catch (err) {
+    console.error(err);
+    toast('Gagal menyimpan: ' + err.message);
+  }
+}
+
+const naraFileInput = document.getElementById('naraFile');
+function openNara() { naraFileInput.click(); }
+
+naraFileInput.addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data || typeof data !== 'object' || !Array.isArray(data.shapes)) {
+        throw new Error('Struktur file .nara tidak valid');
+      }
+
+      pushHistory();
+      const loaded = [];
+      for (const raw of data.shapes) {
+        if (!raw || typeof raw !== 'object' || typeof raw.kind !== 'string') continue;
+        const s = raw;
+        if (!s.id) s.id = 's' + (++_uid);
+        if (typeof s.color !== 'number') s.color = currentColor;
+        if (!Array.isArray(s.position)) s.position = [0, 0, 0];
+        loaded.push(s);
+      }
+      shapes = loaded;
+
+      let maxU = 0;
+      for (const s of shapes) {
+        const m = /^s(\d+)$/.exec(String(s.id || ''));
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxU) maxU = n;
+        }
+      }
+      _uid = maxU;
+
+      if (typeof data.currentColor === 'number') currentColor = data.currentColor;
+
+      if (data.ucs && Array.isArray(data.ucs.origin)) {
+        setUcs(
+          new THREE.Vector3().fromArray(data.ucs.origin),
+          new THREE.Vector3().fromArray(data.ucs.xAxis || [1, 0, 0]),
+          new THREE.Vector3().fromArray(data.ucs.yAxis || [0, 1, 0])
+        );
+        document.querySelectorAll('[data-ucs]').forEach(b => b.classList.remove('active'));
+      }
+
+      if (data.camera && Array.isArray(data.camera.position)) {
+        const camPos = new THREE.Vector3().fromArray(data.camera.position);
+        const tgt    = new THREE.Vector3().fromArray(data.camera.target || [0, 0, 0]);
+        activeCamera.position.copy(camPos);
+        controls.target.copy(tgt);
+        controls.update();
+      }
+
+      selectedId = null;
+      rebuild();
+      toast('Dimuat: ' + file.name + ' (' + shapes.length + ' objek)');
+    } catch (err) {
+      console.error(err);
+      toast('Gagal memuat .nara: ' + err.message);
+    }
+  };
+  reader.onerror = () => toast('Gagal membaca file');
+  reader.readAsText(file);
+});
+
+/* ---- IMPORT STL & FBX ---- */
+const modelFileInput = document.getElementById('modelFile');
+document.getElementById('btnImport3D').addEventListener('click', () => {
+  modelFileInput.click();
+});
+
+function decimateNonIndexedGeometry(geo, maxTriangles = 180000) {
+  const posAttr = geo.attributes.position;
+  if (!posAttr) return { geo, decimated: false, origTris: 0, newTris: 0 };
+  const totalTris = Math.floor(posAttr.count / 3);
+  if (totalTris <= maxTriangles) {
+    return { geo, decimated: false, origTris: totalTris, newTris: totalTris };
+  }
+
+  const step = Math.ceil(totalTris / maxTriangles);
+  const keptTris = Math.floor(totalTris / step);
+  const srcPos = posAttr.array;
+  const dstPos = new Float32Array(keptTris * 9);
+
+  const normAttr = geo.attributes.normal;
+  const srcNorm = normAttr ? normAttr.array : null;
+  const dstNorm = srcNorm ? new Float32Array(keptTris * 9) : null;
+
+  let outIdx = 0;
+  for (let t = 0; t < totalTris; t += step) {
+    if (outIdx >= keptTris) break;
+    const sOff = t * 9;
+    const dOff = outIdx * 9;
+    for (let k = 0; k < 9; k++) {
+      dstPos[dOff + k] = srcPos[sOff + k];
+      if (dstNorm && srcNorm) dstNorm[dOff + k] = srcNorm[sOff + k];
+    }
+    outIdx++;
+  }
+
+  const outGeo = new THREE.BufferGeometry();
+  outGeo.setAttribute('position', new THREE.BufferAttribute(dstPos, 3));
+  if (dstNorm) {
+    outGeo.setAttribute('normal', new THREE.BufferAttribute(dstNorm, 3));
+  }
+  geo.dispose?.();
+  return { geo: outGeo, decimated: true, origTris: totalTris, newTris: outIdx };
+}
+
+function normalizeAndRegisterImportedGeometry(rawGeo, fileName) {
+  let geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo.clone();
+  if (rawGeo !== geo && rawGeo.dispose) rawGeo.dispose();
+
+  const dec = decimateNonIndexedGeometry(geo, 180000);
+  geo = dec.geo;
+
+  // Normalisasi ukuran & posisi ke atas bidang Z=0 agar langsung rapi di kanvas CAD
+  geo.computeBoundingBox();
+  const box = geo.boundingBox;
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+
+  const maxDim = Math.max(size.x, size.y, size.z);
+  let scaleFactor = 1;
+  // Jika model terlalu besar (> 40 unit) atau terlalu kecil (< 0.2 unit), skalakan ke ~6 unit
+  if (maxDim > 40 || (maxDim > 0 && maxDim < 0.2)) {
+    scaleFactor = 6 / maxDim;
+  }
+
+  geo.translate(-center.x, -center.y, -box.min.z);
+  if (scaleFactor !== 1) {
+    geo.scale(scaleFactor, scaleFactor, scaleFactor);
+  }
+  geo.computeVertexNormals();
+
+  const positions = Array.from(geo.attributes.position.array);
+  const normals   = geo.attributes.normal ? Array.from(geo.attributes.normal.array) : [];
+  geo.dispose();
+
+  pushHistory();
+  const created = addShape({
+    kind: 'mesh',
+    name: fileName,
+    data: { positions, normals, indices: null },
+    color: 0x0969da,
+    position: [0, 0, 0]
+  });
+
+  selectAndSwitch(created.id);
+  closeSheet();
+  if (dec.decimated) {
+    toast(`Import ${fileName}: disederhanakan (${dec.origTris.toLocaleString()} → ${dec.newTris.toLocaleString()} segitiga)`);
+  } else {
+    toast('Import berhasil: ' + fileName);
+  }
+}
+
+modelFileInput.addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+
+  const ext = file.name.split('.').pop().toLowerCase();
+  toast('Memproses file ' + file.name + '...');
+
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const buffer = ev.target.result;
+    setTimeout(() => {
+      try {
+        if (ext === 'stl') {
+          const loader = new STLLoader();
+          const geometry = loader.parse(buffer);
+          if (!geometry || !geometry.attributes.position || geometry.attributes.position.count === 0) {
+            throw new Error('Geometri STL kosong atau rusak');
+          }
+          normalizeAndRegisterImportedGeometry(geometry, file.name);
+        } else if (ext === 'fbx') {
+          const loader = new FBXLoader();
+          const group = loader.parse(buffer, '');
+          group.updateMatrixWorld(true);
+
+          const geos = [];
+          group.traverse(child => {
+            if (child.isMesh && child.geometry) {
+              let g = child.geometry.clone();
+              g.applyMatrix4(child.matrixWorld);
+              if (g.index) {
+                const nonIdx = g.toNonIndexed();
+                g.dispose();
+                g = nonIdx;
+              }
+              // Pastikan hanya atribut position yang dibawa agar mergeGeometries mulus
+              const clean = new THREE.BufferGeometry();
+              clean.setAttribute('position', g.attributes.position);
+              geos.push(clean);
+            }
+          });
+
+          if (!geos.length) {
+            throw new Error('Tidak ditemukan mesh 3D di dalam file FBX');
+          }
+
+          const merged = geos.length === 1 ? geos[0] : mergeGeometries(geos, false);
+          if (geos.length > 1) geos.forEach(g => g.dispose());
+          if (!merged) throw new Error('Gagal menggabungkan mesh FBX');
+
+          // Rotasi default FBX biasanya Y-up, putar +90 deg X agar selaras Z-up CAD
+          merged.rotateX(Math.PI / 2);
+          normalizeAndRegisterImportedGeometry(merged, file.name);
+        } else {
+          toast('Format tidak didukung. Pilih .STL atau .FBX');
+        }
+      } catch (err) {
+        console.error(err);
+        toast('Gagal import ' + ext.toUpperCase() + ': ' + err.message);
+      }
+    }, 20);
+  };
+  reader.onerror = () => toast('Gagal membaca file');
+  reader.readAsArrayBuffer(file);
+});
+
+/* ============================ 25. UI ================================== */
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function updateStatus() {
+  document.getElementById('count').textContent = shapes.length;
+  const s = shapes.find(x => x.id === selectedId);
+
+  let info = 'Tidak ada seleksi';
+  if (s) {
+    info = `Terpilih: ${s.name || s.kind}`;
+    if (s.kind === 'box') {
+      if (s.fillet && s.fillet > 0) {
+        info += ` (fillet r=${s.fillet.toFixed(2)})`;
+      } else if (s.filletEdges && s.filletEdges.length) {
+        info += ` (fillet ${s.filletEdges.length} sisi)`;
+      }
+    } else if (s.kind === 'cylinder') {
+      const p = [];
+      if (s.filletTop)    p.push('atas');
+      if (s.filletBottom) p.push('bawah');
+      if (p.length) info += ` (fillet ${p.join('+')})`;
+    } else if (s.kind === 'cone') {
+      if (s.filletBottom) info += ` (fillet alas)`;
+    }
+  }
+  if (selectedIds.length > 1) info = `Terpilih: ${selectedIds.length} objek`;
+  document.getElementById('selInfo').textContent = info;
+}
+
+document.querySelectorAll('[data-tool]').forEach(btn => {
+  btn.addEventListener('click', () => setTool(btn.dataset.tool));
+});
+
+document.querySelectorAll('[data-view]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.view;
+    if (v === 'top')   activeCamera.position.set(0, -0.01, 26);
+    if (v === 'front') activeCamera.position.set(0, -26, 0.01);
+    if (v === 'iso')   activeCamera.position.set(17, -19, 15);
+    controls.target.set(0, 0, 0);
+    controls.update();
+    closeSheet();
+  });
+});
+
+document.querySelectorAll('[data-ucs]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    presetUcs(btn.dataset.ucs);
+    toast('UCS: ' + btn.dataset.ucs);
+  });
+});
+
+document.getElementById('btnSetUcs').addEventListener('click', () => { startSetUcs(); closeSheet(); });
+document.getElementById('btnFaceUcs').addEventListener('click', () => { toggleFaceUcs(); closeSheet(); });
+document.getElementById('btnSubtract').addEventListener('click', () => { enterSubtractMode(); closeSheet(); });
+document.getElementById('btnFillet3D').addEventListener('click', fillet3DSelected);
+
+/* Save / Load buttons */
+document.getElementById('btnSave').addEventListener('click', saveNara);
+document.getElementById('btnOpen').addEventListener('click', openNara);
+
+/* Ortho / Persp */
+let isOrtho = false;
+document.getElementById('btnProj').addEventListener('click', e => {
+  isOrtho = !isOrtho;
+  if (isOrtho) {
+    orthoCam.position.copy(activeCamera.position);
+    orthoCam.up.copy(activeCamera.up);
+    orthoCam.lookAt(controls.target);
+    updateOrthoFrustum();
+    activeCamera = orthoCam;
+  } else {
+    perspCam.position.copy(activeCamera.position);
+    activeCamera = perspCam;
+  }
+  controls.object = activeCamera;
+  tcontrols.camera = activeCamera;
+  controls.update();
+  document.getElementById('projLbl').textContent = isOrtho ? 'Persp' : 'Ortho';
+  e.currentTarget.classList.toggle('active', isOrtho);
+});
+
+/* Snap toggles */
+function toggleSnap() {
+  snapEnabled = !snapEnabled;
+  document.querySelectorAll('#btnSnap,#dGrid').forEach(b => b.classList.toggle('active', snapEnabled));
+  toast('Grid snap: ' + (snapEnabled ? 'ON' : 'OFF'));
+}
+function toggleOsnap() {
+  osnapEnabled = !osnapEnabled;
+  document.querySelectorAll('#btnOsnap,#dOsnap').forEach(b => b.classList.toggle('active', osnapEnabled));
+  if (!osnapEnabled) hideMarker();
+  toast('Object snap: ' + (osnapEnabled ? 'ON' : 'OFF'));
+}
+document.getElementById('btnSnap').addEventListener('click', toggleSnap);
+document.getElementById('btnOsnap').addEventListener('click', toggleOsnap);
+
+/* Undo / Redo / Delete / Clear / Extrude */
+document.getElementById('btnUndo').addEventListener('click', undo);
+document.getElementById('btnRedo').addEventListener('click', redo);
+document.getElementById('btnDelete').addEventListener('click', deleteSelected);
+document.getElementById('btnClear').addEventListener('click', () => {
+  if (!shapes.length) return;
+  pushHistory();
+  shapes = [];
+  selectedId = null;
+  rebuild();
+  toast('Kanvas dibersihkan');
+});
+document.getElementById('btnExtrude').addEventListener('click', extrudeSelected);
+
+function deleteSelected() {
+  const ids = selList();
+  if (!ids.length) return toast('Belum ada objek yang dipilih');
+  pushHistory();
+  shapes = shapes.filter(s => !ids.includes(s.id));
+  selectedId = null; selectedIds = []; _primarySeen = null;
+  rebuild();
+  if (ids.length > 1) toast(ids.length + ' objek dihapus');
+}
+
+/* ---- Batal / Selesai ---- */
+function cancelAction() {
+  if (navMode) { setNav(navMode); return; }
+  if (boxSel) cancelBoxSel();
+  const hadAction = pending.length || subtractMode || ucsPointMode || faceUcsMode || tool !== 'select';
+  pending.length = 0;
+  clearPreview();
+  hideMarker(); hideAim();
+  if (subtractMode) cancelSubtract();
+  if (ucsPointMode) { ucsPointMode = 0; ucsPoints.length = 0; canvas.style.cursor = 'default'; }
+  if (faceUcsMode) {
+    faceUcsMode = false;
+    document.getElementById('btnFaceUcs').classList.remove('active');
+    canvas.style.cursor = 'default';
+  }
+  setTool('select');
+  if (!hadAction) setSelection([]);          // Esc tanpa aksi aktif = batalkan seleksi
+}
+function finishAction() {
+  if (tool === 'polyline') finishPolyline();
+}
+
+/* ---- Mode transformasi (Move / Rotate / Scale) ---- */
+const TMODES = ['translate', 'rotate', 'scale'];
+const TMODE_NAMES = { translate: 'Move', rotate: 'Putar', scale: 'Skala' };
+
+function setTMode(m) {
+  tcontrols.setMode(m);
+  document.querySelectorAll('[data-tmode]').forEach(b => b.classList.toggle('active', b.dataset.tmode === m));
+  const lbl = document.getElementById('dTModeLbl');
+  if (lbl) lbl.textContent = TMODE_NAMES[m] || 'Move';
+}
+document.querySelectorAll('[data-tmode]').forEach(b =>
+  b.addEventListener('click', () => {
+    setTMode(b.dataset.tmode);
+    toast('Transform: ' + TMODE_NAMES[b.dataset.tmode]);
+  })
+);
+
+/* Tombol siklus Move -> Putar -> Skala langsung di dock HP */
+document.getElementById('dTMode').addEventListener('click', () => {
+  const cur = tcontrols.getMode();
+  const next = TMODES[(TMODES.indexOf(cur) + 1) % TMODES.length];
+  setTMode(next);
+  toast('Mode Transform: ' + TMODE_NAMES[next]);
+});
+
+/* ---- Bottom sheet (sidebar di HP) ---- */
+const sidebarEl = document.getElementById('sidebar');
+function closeSheet() { sidebarEl.classList.remove('open'); document.getElementById('dMenu').classList.remove('active'); }
+function toggleSheet() {
+  const o = sidebarEl.classList.toggle('open');
+  document.getElementById('dMenu').classList.toggle('active', o);
+}
+document.getElementById('dMenu').addEventListener('click', toggleSheet);
+document.getElementById('sheetClose').addEventListener('click', closeSheet);
+
+/* ---- Dock ---- */
+document.getElementById('dOsnap').addEventListener('click', toggleOsnap);
+document.getElementById('dGrid').addEventListener('click', toggleSnap);
+document.getElementById('dUndo').addEventListener('click', undo);
+document.getElementById('dFinish').addEventListener('click', finishAction);
+document.getElementById('dCancel').addEventListener('click', cancelAction);
+/* ---- Navigasi tampilan ala AutoCAD: Zoom In/Out, Zoom Extents, Pan (tangan), Rotate View ---- */
+const NAV_HINTS = {
+  pan:   'PAN · tarik dengan klik kiri / 1 jari untuk menggeser tampilan · Esc atau klik tombol lagi untuk keluar',
+  orbit: 'ROTATE VIEW · tarik dengan klik kiri / 1 jari untuk memutar tampilan · Esc atau klik tombol lagi untuk keluar'
+};
+
+function applyNav() {
+  const pan = navMode === 'pan', rot = navMode === 'orbit';
+  controls.mouseButtons.LEFT = pan ? THREE.MOUSE.PAN : rot ? THREE.MOUSE.ROTATE : null;
+  controls.touches.ONE       = pan ? THREE.TOUCH.PAN : rot ? THREE.TOUCH.ROTATE : null;
+  tcontrols.enabled = !navMode;                 // gizmo Move/Rotate/Scale dinonaktifkan sementara
+  document.getElementById('nPan').classList.toggle('active', pan);
+  document.getElementById('nOrbit').classList.toggle('active', rot);
+  document.getElementById('dOrbit').classList.toggle('active', rot);
+  orbitMode = rot;
+  if (navMode) {
+    canvas.style.cursor = pan ? 'grab' : 'all-scroll';
+    document.getElementById('hint').textContent = NAV_HINTS[navMode];
+  } else {
+    canvas.style.cursor = (tool !== 'select' || ucsPointMode || faceUcsMode || subtractMode) ? 'crosshair' : 'default';
+    document.getElementById('hint').textContent = HINTS[tool] || '';
+  }
+}
+
+function setNav(mode) {
+  navMode = (navMode === mode) ? null : mode;   // klik lagi = keluar
+  touchCancel(); hideMarker(); hoverLine.visible = false;
+  applyNav();
+  if (navMode) closeSheet();
+}
+
+/* animasi halus kamera */
+let navTween = 0;
+function flyTo(pos, tgt, zoom) {
+  const cam = activeCamera;
+  const p0 = cam.position.clone(), t0 = controls.target.clone(), z0 = cam.zoom;
+  const id = ++navTween, T0 = performance.now(), D = 380;
+  (function step(now) {
+    if (id !== navTween) return;
+    let k = Math.min(1, Math.max(0, (now - T0) / D));
+    k = 1 - Math.pow(1 - k, 3);
+    cam.position.lerpVectors(p0, pos, k);
+    controls.target.lerpVectors(t0, tgt, k);
+    if (zoom != null && cam.isOrthographicCamera) { cam.zoom = z0 + (zoom - z0) * k; cam.updateProjectionMatrix(); }
+    if (k < 1) requestAnimationFrame(step);
+  })(T0);
+}
+
+function zoomExtents() {
+  const cam = activeCamera;
+  shapeGroup.updateWorldMatrix(true, true);
+  const box = new THREE.Box3().setFromObject(shapeGroup);
+  if (box.isEmpty() || !isFinite(box.min.x + box.max.x + box.min.y + box.max.y + box.min.z + box.max.z)) {
+    toast('Belum ada objek untuk di-zoom');
+    return;
+  }
+  const sph = new THREE.Sphere(); box.getBoundingSphere(sph);
+  const r = Math.max(sph.radius, 0.5) * 1.15;
+
+  const dir = cam.position.clone().sub(controls.target);
+  let dist = dir.length();
+  if (dist < 1e-6) dir.set(1, -1, 1);
+  dir.normalize();
+
+  let zoom = null;
+  if (cam.isPerspectiveCamera) {
+    const vf = THREE.MathUtils.degToRad(cam.fov);
+    const hf = 2 * Math.atan(Math.tan(vf / 2) * cam.aspect);
+    dist = Math.max(r / Math.sin(vf / 2), r / Math.sin(hf / 2));
+    dist = THREE.MathUtils.clamp(dist, controls.minDistance, controls.maxDistance);
+  } else {
+    const aspect = innerWidth / innerHeight;
+    zoom = THREE.MathUtils.clamp(ORTHO_SIZE * Math.min(1, aspect) / r, 0.05, 25);
+    dist = Math.max(dist, 30);
+  }
+  pendingZoom = 1;
+  flyTo(sph.center.clone().addScaledVector(dir, dist), sph.center.clone(), zoom);
+}
+
+document.getElementById('nZoomIn').addEventListener('click',  () => { navTween++; pendingZoom = THREE.MathUtils.clamp(pendingZoom * 0.6, ZOOM_PENDING_MIN, ZOOM_PENDING_MAX); });
+document.getElementById('nZoomOut').addEventListener('click', () => { navTween++; pendingZoom = THREE.MathUtils.clamp(pendingZoom / 0.6, ZOOM_PENDING_MIN, ZOOM_PENDING_MAX); });
+document.getElementById('nExtents').addEventListener('click', zoomExtents);
+document.getElementById('nPan').addEventListener('click',   () => setNav('pan'));
+document.getElementById('nOrbit').addEventListener('click', () => setNav('orbit'));
+document.getElementById('dOrbit').addEventListener('click', () => setNav('orbit'));
+
+/* kursor tangan menggenggam saat menggeser; interaksi pengguna membatalkan animasi */
+canvas.addEventListener('pointerdown', e => {
+  navTween++;
+  if (navMode === 'pan' && e.pointerType !== 'touch' && e.button === 0) canvas.style.cursor = 'grabbing';
+});
+window.addEventListener('pointerup', () => { if (navMode === 'pan') canvas.style.cursor = 'grab'; });
+canvas.addEventListener('wheel', () => { navTween++; }, { passive: true });
+
+/* klik tengah dua kali = Zoom Extents (seperti AutoCAD) */
+let lastMid = 0;
+canvas.addEventListener('pointerdown', e => {
+  if (e.button !== 1) return;
+  const t = performance.now();
+  if (t - lastMid < 350) { zoomExtents(); lastMid = 0; } else lastMid = t;
+});
+
+
+const dFinishEl = document.getElementById('dFinish');
+const dCancelEl = document.getElementById('dCancel');
+function updateDock() {
+  const fin = !(tool === 'polyline' && pending.length >= 2);
+  const can = !(pending.length || ucsPointMode || subtractMode || faceUcsMode || tool !== 'select');
+  if (dFinishEl.disabled !== fin) dFinishEl.disabled = fin;
+  if (dCancelEl.disabled !== can) dCancelEl.disabled = can;
+}
+
+/* ---- Petunjuk khusus layar sentuh ---- */
+if (IS_COARSE) {
+  Object.assign(HINTS, {
+    select:   'Ketuk objek · seret kotak di area kosong untuk banyak objek · "Pilih Banyak" di Menu · 2 jari: geser & zoom',
+    line:     'Sentuh & geser untuk membidik (osnap aktif), lepas untuk menaruh titik',
+    polyline: 'Bidik & lepas tiap titik · tekan ✓ Selesai untuk mengakhiri · ✕ Batal',
+    rect:     'Bidik & lepas di dua sudut yang berlawanan',
+    circle:   'Bidik & lepas: pusat, lalu titik radius',
+    trim:     'Ketuk bagian garis yang ingin dipangkas (butuh garis pemotong)',
+    fillet:   'Ketuk sudut polyline/persegi untuk fillet 2D (radius di Menu)',
+    fillet3d: 'Ketuk sisi/rim solid untuk fillet 3D · radius di Menu',
+    box:      'Bidik & lepas pada bidang UCS untuk menaruh kubus',
+    sphere:   'Bidik & lepas untuk menaruh bola',
+    cylinder: 'Bidik & lepas untuk menaruh silinder',
+    cone:     'Bidik & lepas untuk menaruh kerucut'
+  });
+  document.getElementById('hint').textContent = HINTS.select;
+}
+
+/* ============================ 26. KEYBOARD ============================ */
+window.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  const mod = e.ctrlKey || e.metaKey;
+
+  if (mod && k === 's') { e.preventDefault(); saveNara(); return; }
+  if (mod && k === 'o') { e.preventDefault(); openNara(); return; }
+
+  if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+  if (mod && k === 'a') {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    e.preventDefault(); selectAll(); return;
+  }
+
+  if (k === 'escape') { cancelAction(); return; }
+  if (k === 'enter') {
+    if (tool === 'polyline') finishPolyline();
+    return;
+  }
+  if (k === 'delete' || k === 'backspace') {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    e.preventDefault();
+    deleteSelected();
+    return;
+  }
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (k === 'g') setTMode('translate');
+  if (k === 'r') setTMode('rotate');
+  if (k === 's') setTMode('scale');
+  if (k === 'h' && !mod) setNav('pan');
+  if (k === 'o' && !mod) setNav('orbit');
+  if (k === 'j' && !mod) joinSelected();
+  if (k === 'home') zoomExtents();
+});
+
+/* ============================ 27. RESIZE & LOOP ======================= */
+function onResize() {
+  renderer.setSize(innerWidth, innerHeight);
+  perspCam.aspect = innerWidth / innerHeight;
+  perspCam.updateProjectionMatrix();
+  updateOrthoFrustum();
+  lineMats.forEach(m => m.resolution.set(innerWidth, innerHeight));
+}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', () => setTimeout(onResize, 250));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  if (Math.abs(pendingZoom - 1) > 1e-4) {
+    const k = 1 - Math.pow(0.0001, dt);
+    const step = 1 + (pendingZoom - 1) * k;
+    applyZoomStep(step);
+    pendingZoom /= step;
+    if (Math.abs(pendingZoom - 1) < 2e-3) pendingZoom = 1;
+  }
+
+  controls.update();
+  updateDock();
+  if (activeSnap) positionMarker();
+  renderer.render(scene, activeCamera);
+}
+
+/* ============================ 28. SEED =============================== */
+(function seed() {
+  const rectCorners = [
+    [-6, -4, 0], [-1, -4, 0], [-1, 0, 0], [-6, 0, 0]
+  ];
+
+  const cx = 3.5, cy = -2, r = 2, N = 72;
+  const circlePts = [];
+  for (let i = 0; i <= N; i++) {
+    const th = (i / N) * Math.PI * 2;
+    circlePts.push([cx + Math.cos(th) * r, cy + Math.sin(th) * r, 0]);
+  }
+
+  shapes.push(
+    { id: uid(), kind: 'rect',   color: 0x0969da, points: rectCorners, position: [0, 0, 0] },
+    { id: uid(), kind: 'circle', color: 0x1a7f37, points: circlePts,
+      center: [cx, cy, 0], radius: r, normal: [0, 0, 1], position: [0, 0, 0] },
+    { id: uid(), kind: 'box',    color: 0xd97706, position: [-3.5, 3.5, 1.2],
+      size: [2.4, 2.4, 2.4] }
+  );
+  rebuild();
 })();
+
+setTool('select');
+animate();
 </script>
-<noscript><meta http-equiv="refresh" content="1;url=naracad.html"></noscript>
 <script>
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}
 </script>
 </body>
 </html>
